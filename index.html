@@ -153,8 +153,12 @@ function applyTheme() {
   try { TG.setHeaderColor(p.secondary_bg_color || p.bg_color); TG.setBackgroundColor(p.secondary_bg_color || p.bg_color); } catch (e) { /* старый Telegram */ }
 }
 try { applyTheme(); if (TG) TG.onEvent('themeChanged', applyTheme); } catch (e) { /* ignore */ }
-const KEY = /^<\?/.test(document.body.dataset.k || '') ? '' : document.body.dataset.k;
-const L = (document.body.dataset.l === 'en' || (!KEY && TG && TG.initDataUnsafe && TG.initDataUnsafe.user && /^en/.test(TG.initDataUnsafe.user.language_code || ''))) ? 'en' : 'ru';
+const URLK = new URLSearchParams(location.search).get('k') || '';
+const KEY = /^<\?/.test(document.body.dataset.k || '') ? URLK : document.body.dataset.k;
+const STATIC = /^<\?/.test(document.body.dataset.l || '');
+const TGLANG = (TG && TG.initDataUnsafe && TG.initDataUnsafe.user && TG.initDataUnsafe.user.language_code) || navigator.language || '';
+// до загрузки данных: язык Telegram (русский/украинский → ru, остальное → en); после загрузки — язык клинерши из таблицы
+const L = STATIC ? (/^(ru|uk|be)/i.test(TGLANG) ? 'ru' : 'en') : (document.body.dataset.l === 'en' ? 'en' : 'ru');
 
 const TT = {
   ru: {
@@ -162,11 +166,12 @@ const TT = {
     date: 'Дата', today: 'Сегодня', yesterday: 'Вчера', wd: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
     what: 'Что вносим', client: 'Клиент', clientPh: 'Или впиши имя клиента', pair: 'Откуда → куда', from: 'Откуда (клиент)', to: 'Куда (клиент)',
     manual: 'Другое', minutes: 'Минут в пути (вся поездка)', amount: 'Сумма, $',
-    cashType: 'Кэш или чек', whatBought: 'Что купила', comment: 'Комментарий', commentPh: 'Необязательно', photo: 'Фото чека',
+    cashType: 'Кэш или чек', whatBought: 'Что купила / за что трата', comment: 'Комментарий', commentPh: 'Необязательно', photo: 'Фото чека',
     addPhoto: '📷 Добавить фото', changePhoto: 'Заменить', save: 'Сохранить', saving: 'Сохраняю…', saved: 'Записано ✅',
     noClients: 'Уборок за этот день в таблице нет — впиши имя.', est: (v, r) => `≈ $${v} за доезд (${r}), после проверки офисом`,
     r1099: f => `первые ${f} мин не оплачиваются`, rW2: 'с первой минуты', justAdded: 'Только что добавлено',
-    mapShot: 'Скриншот маршрута из карт (необязательно)',
+    mapShot: 'Скриншот маршрута из карт (необязательно)', forMiles: 'за мили', byMaps: 'по картам',
+    cleanings: 'Уборки', noCleanings: 'Уборок за этот период пока нет', hoursShort: 'ч', cleanPay: 'Оплата за уборки', travelW: 'доезд', tipsW: 'чай', periodSummary: 'Сводка за период',
     extraBtn: '➕ Нет в списке — добавить', extraTitle: 'Кэш или чек, которого нет в списке', recvFrom: 'От кого получила', clientWord: 'Клиент',
     giveToX: 'Кому передала', keepIt: 'Пока у меня', handDate: 'Когда передала', recvDate: 'Когда получила', saveGive: 'Сохранить',
     savedKept: 'Записано ✅', viewCards: 'Карточки', viewTable: 'Таблица', mySheet: '📄 Моя Google-таблица',
@@ -197,11 +202,12 @@ const TT = {
     date: 'Date', today: 'Today', yesterday: 'Yesterday', wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     what: 'What', client: 'Client', clientPh: 'Or type the client name', pair: 'From → to', from: 'From (client)', to: 'To (client)',
     manual: 'Other', minutes: 'Minutes on the road (whole trip)', amount: 'Amount, $',
-    cashType: 'Cash or check', whatBought: 'What did you buy', comment: 'Comment', commentPh: 'Optional', photo: 'Receipt photo',
+    cashType: 'Cash or check', whatBought: 'What did you buy / what is it for', comment: 'Comment', commentPh: 'Optional', photo: 'Receipt photo',
     addPhoto: '📷 Add photo', changePhoto: 'Replace', save: 'Save', saving: 'Saving…', saved: 'Saved ✅',
     noClients: 'No cleanings found for this day — type the name.', est: (v, r) => `≈ $${v} travel pay (${r}), after office review`,
     r1099: f => `first ${f} min unpaid`, rW2: 'from the first minute', justAdded: 'Just added',
-    mapShot: 'Map screenshot of the route (optional)',
+    mapShot: 'Map screenshot of the route (optional)', forMiles: 'mileage', byMaps: 'maps',
+    cleanings: 'Cleanings', noCleanings: 'No cleanings in this period yet', hoursShort: 'h', cleanPay: 'Cleaning pay', travelW: 'travel', tipsW: 'tips', periodSummary: 'Period summary',
     extraBtn: '➕ Not in the list — add', extraTitle: 'Cash or check that is not in the list', recvFrom: 'Received from', clientWord: 'Client',
     giveToX: 'Handed to', keepIt: 'Still with me', handDate: 'Handed over on', recvDate: 'Received on', saveGive: 'Save',
     savedKept: 'Saved ✅', viewCards: 'Cards', viewTable: 'Table', mySheet: '📄 My Google sheet',
@@ -244,14 +250,14 @@ let AS = '';   // админ: чей экран смотрим
 function call(action, p) {
   p = Object.assign({}, p || {}, AS ? { as: AS } : {});
   if (!(window.google && google.script && google.script.run) && !STATIC_API) {
-    return Promise.reject(new Error('Открой приложение из бота в Telegram (кнопка «Приложение»).'));
+    return Promise.reject(new Error(L === 'en' ? 'Open the app from the bot in Telegram (the “App” button).' : 'Открой приложение из бота в Telegram (кнопка «Приложение»).'));
   }
   if (window.google && google.script && google.script.run) {
     return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(KEY, action, p || {}));
   }
-  return fetch(STATIC_API, { method: 'POST', body: JSON.stringify({ api: action, p: p || {}, initData: TG ? TG.initData : '' }) })
+  return fetch(STATIC_API, { method: 'POST', body: JSON.stringify({ api: action, p: p || {}, initData: TG ? TG.initData : '', k: KEY }) })
     .then(r => r.text()).then(txt => {
-      let o; try { o = JSON.parse(txt); } catch (e) { throw new Error('Сервер ответил не данными. Админу: в Apps Script запустите checkSetup.'); }
+      let o; try { o = JSON.parse(txt); } catch (e) { throw new Error(L === 'en' ? 'The server did not answer properly. Please tell the office.' : 'Сервер ответил не данными. Админу: в Apps Script запустите checkSetup.'); }
       if (o.err) throw new Error(o.err); return o.v;
     });
 }
@@ -317,7 +323,7 @@ function viewAdd() {
   const code = cat ? cat.code : null;
   let html = `<div class="card"><label class="f">${T.date}</label>${dateChips(S.days, form.date, 'dt')}`;
   html += `<label class="f">${T.what}</label><div class="chips" id="cats">` +
-    S.cats.map(c => `<button class="chip ${c.label === form.cat ? 'on' : ''}" data-c="${esc(c.label)}">${ICON[c.code] || ''} ${esc(c.label)}</button>`).join('') + '</div></div>';
+    S.cats.map(c => `<button class="chip ${c.label === form.cat ? 'on' : ''}" data-c="${esc(c.label)}">${ICON[c.code] || ''} ${esc(c.show || c.label)}</button>`).join('') + '</div></div>';
   if (code) html += `<div class="card" id="fields"><div class="empty" style="padding:8px"><span class="spin"></span></div></div>`;
   if (added.length) html += `<h2>${T.justAdded}</h2>` + added.slice(-5).reverse().map(a => `<div class="card">${esc(a)}</div>`).join('');
   v.innerHTML = html;
@@ -397,14 +403,25 @@ function wire(code, clients) {
   $('#save').onclick = () => save(code);
   updEst();
 }
+let routeKey = '', routeVal = null;
+function loadRoute() {
+  if (!S.miles || !S.miles.on || !form.from || !form.to) { routeVal = null; return; }
+  const k = form.date + '|' + form.from + '|' + form.to;
+  if (k === routeKey) return;
+  routeKey = k; routeVal = null;
+  call('route', { date: form.date, from: form.from, to: form.to }).then(r => { if (routeKey === k) { routeVal = r.route; updEst(); } }).catch(() => {});
+}
 function updEst() {
   const el = $('#est'); if (!el || !S.rate) return;
+  loadRoute();
   const m = parseInt(form.minutes, 10);
   if (!(m > 0)) { el.classList.add('hidden'); return; }
   let rate = S.rate.rate; const y27 = form.date >= '2027-01-01';
   if (form.seattle && S.rate.seattle) rate = y27 ? 22.14 : S.rate.seattle;
   else if (y27 && rate === 17.13) rate = 17.73;
-  el.textContent = T.est(money(Math.max(m - S.rate.free, 0) * rate / 60), S.rate.free ? T.r1099(S.rate.free) : T.rW2);
+  el.textContent = T.est(money(Math.max(m - S.rate.free, 0) * rate / 60), S.rate.free ? T.r1099(S.rate.free) : T.rW2) +
+    (routeVal ? `\n🗺 ~${routeVal.miles} mi${routeVal.pay ? ' = +$' + money(routeVal.pay) + ' ' + T.forMiles : ''} · ${T.byMaps} ~${routeVal.minTraffic || routeVal.min} ${T.min}` : '');
+  el.style.whiteSpace = 'pre-line';
   el.classList.remove('hidden');
 }
 // Сжимаем фото на телефоне до ~1600px — быстрее отправка
@@ -438,7 +455,8 @@ function save(code) {
     const icon = code === 'cash' ? TICON[isCheck(form.cashType) ? 'check' : 'cash'] : ICON[code];
     const what = code === 'travel' ? `${form.from} → ${form.to}, ${form.minutes} ${T.min}${form.seattle ? ' · 🏙' : ''}`
       : `$${money(amt)}` + (code === 'toll' ? ` · ${form.from} → ${form.to}` : form.client ? ' · ' + form.client : '') + (form.cashType ? ' · ' + form.cashType : '');
-    added.push(`${icon} ${short(form.date)} · ${form.cat} · ${what}`);
+    const catObj = S.cats.find(c => c.label === form.cat);
+    added.push(`${icon} ${short(form.date)} · ${catObj ? (catObj.show || catObj.label) : form.cat} · ${what}`);
     resetForm(); toast(T.saved); viewAdd();
   }).catch(e => { toast(errMsg(e), true); btn.disabled = false; btn.textContent = T.save; });
 }
@@ -560,11 +578,46 @@ function wireIncoming(after) {
 }
 
 // ═════ 📋 Траты ═════
-let listOffset = 0, listMode = 'cards';
+let listOffset = 0, listMode = 'cards', listView = 'clean';
+function listTop(label) {
+  return `<div class="per"><button id="pv">‹</button><b>${esc(label)}</b><button id="nx" ${listOffset >= 0 ? 'disabled' : ''}>›</button></div>` +
+    `<div class="seg" id="lv"><button class="${listView === 'clean' ? 'on' : ''}" data-v="clean">🧹 ${T.cleanings}</button><button class="${listView === 'exp' ? 'on' : ''}" data-v="exp">🧾 ${T.tabList}</button></div>`;
+}
+function wireListTop(again) {
+  document.querySelectorAll('#lv button').forEach(b => b.onclick = () => { listView = b.dataset.v; viewList(); });
+  $('#pv').onclick = () => { listOffset--; again(); };
+  $('#nx').onclick = () => { if (listOffset < 0) { listOffset++; again(); } };
+}
+// 🧹 Уборки за период — как расчётный лист
+function viewCleanings() {
+  loading();
+  call('statement', { offset: listOffset }).then(d => {
+    let h = listTop(d.label);
+    if (!d.rows.length) h += `<div class="card empty">${T.noCleanings}</div>`;
+    else {
+      const tt = d.totals;
+      h += `<div class="hero"><div class="lbl">${T.cleanings}: ${tt.count} · ${Math.round(tt.hours * 10) / 10} ${T.hoursShort}</div><div class="big">${usd(tt.total)}</div>` +
+        `<div class="sub2">${T.cleanPay} ${usd(tt.pay)}${tt.travel ? ' · ' + T.travelW + ' ' + usd(tt.travel) : ''}${tt.tips ? ' · ' + T.tipsW + ' ' + usd(tt.tips) : ''}</div></div>`;
+      let last = '';
+      d.rows.slice().reverse().forEach(x => {
+        if (x.date !== last) { h += `<h2>${short(x.date)} · ${T.wd[wday(x.date)]}</h2>`; last = x.date; }
+        h += `<div class="card item"><div class="ico">🧹</div><div class="body"><div class="top"><b>${esc(x.client)}</b><span class="amt">$${money(x.total)}</span></div>` +
+          `<div class="meta">${x.start && x.end ? esc(x.start) + '–' + esc(x.end) + ' · ' : ''}${x.hours} ${T.hoursShort} × $${money(x.rate)} = $${money(x.pay)}` +
+          `${x.travel ? ' · 🚗 $' + money(x.travel) : ''}${x.tips ? ' · 💵 ' + T.tipsW + ' $' + money(x.tips) : ''}${x.lead ? ' · ⭐ $' + money(x.lead) : ''}</div></div></div>`;
+      });
+    }
+    if (d.summary && d.summary.length) {
+      h += `<h2>${T.periodSummary}</h2><div class="card">` + d.summary.map(x => `<div class="pl ${x.kind === 'total' || x.kind === 'pay' ? 'total' : ''} ${x.value < 0 ? 'neg' : ''}"><span>${esc(x.label)}</span><span class="v">${esc(x.text)}</span></div>`).join('') + '</div>';
+    }
+    $('#view').innerHTML = h;
+    wireListTop(viewCleanings);
+  }).catch(e => failed(e, viewCleanings));
+}
 function viewList() {
+  if (listView === 'clean') return viewCleanings();
   loading();
   call('list', { offset: listOffset }).then(d => {
-    let h = `<div class="per"><button id="pv">‹</button><b>${esc(d.label)}</b><button id="nx" ${listOffset >= 0 ? 'disabled' : ''}>›</button></div>`;
+    let h = listTop(d.label);
     h += `<div class="seg" id="lm"><button class="${listMode === 'cards' ? 'on' : ''}" data-m="cards">${T.viewCards}</button><button class="${listMode === 'table' ? 'on' : ''}" data-m="table">${T.viewTable}</button></div>`;
     if (!d.items.length) h += `<div class="card empty">${T.empty}</div>`;
     if (listMode === 'table' && d.items.length) {
@@ -603,8 +656,7 @@ function viewList() {
     const v = $('#view'); v.innerHTML = h;
     v.querySelectorAll('#lm button').forEach(b => b.onclick = () => { listMode = b.dataset.m; viewList(); });
     const sl = $('#sheetLink'); if (sl && TG && TG.openLink) sl.onclick = e => { e.preventDefault(); TG.openLink(S.sheetUrl); };
-    $('#pv').onclick = () => { listOffset--; viewList(); };
-    $('#nx').onclick = () => { if (listOffset < 0) { listOffset++; viewList(); } };
+    wireListTop(viewList);
     v.querySelectorAll('.del[data-row]').forEach(b => b.onclick = () => {
       if (!confirm(T.delQ)) return;
       call('del', { row: +b.dataset.row, sig: b.dataset.sig }).then(r => { toast(r.ok ? T.deleted : T.delGone, !r.ok); viewList(); }).catch(e => toast(errMsg(e), true));
@@ -697,6 +749,7 @@ const rv = { cat: 'all', who: 'all', items: null, unsynced: {} };
 function itemText(it) {
   const sum = it.amount ? '$' + money(it.amount) : '';
   if (it.code === 'travel') return `${it.client || '?'} → ${it.place || '?'} · ${it.minutes} ${T.min}${it.seattle === 'Да' ? ' · 🏙' : ''}${it.pay ? ' = ' + it.pay : ''}`;
+
   if (it.code === 'toll') return `${sum}${it.client ? ' · ' + it.client : ''}${it.place ? ' → ' + it.place : ''}`;
   if (it.code === 'cash') return `${it.kind} ${sum}${it.client ? ' · ' + it.client : ''} · ${it.from || '?'}${it.to ? ' → ' + it.to : ''}`;
   return `${sum}${it.client ? ' · ' + it.client : ''}`;
@@ -727,6 +780,7 @@ function renderReview() {
     h += `<div class="card" data-row="${it.row}"><div class="item"><div class="ico">${icon}</div><div class="body">
       <div class="top"><b>${esc(it.cleaner)}</b><span class="meta">${short(it.date)} · ${esc(it.cat)}</span></div>
       <div>${esc(itemText(it))}</div>
+      ${it.miles ? `<div class="meta">🗺 ${it.miles} mi${it.milesPay ? ' (+$' + money(it.milesPay) + ')' : ''}${it.mapMin ? ` · ${T.byMaps} ~${it.mapMin} ${T.min}` : ''}${it.mapMin && it.minutes > it.mapMin * 1.5 && it.minutes - it.mapMin >= 15 ? ` <b style="color:var(--wait)">⚠️ ${it.minutes} vs ~${it.mapMin}</b>` : ''}</div>` : ''}
       ${it.comment ? `<div class="meta">💬 ${esc(it.comment)}</div>` : ''}
       ${it.photo ? `<div class="meta"><a href="${esc(it.photo)}" target="_blank" class="ph">📷 фото</a></div>` : ''}
       ${it.koala ? `<div class="meta">${T.koala}: ${esc(it.koala)}${it.found ? ` · ${T.found}: ${esc(it.found)}` : ''}</div>` : ''}
@@ -838,7 +892,7 @@ function start(tabAfter) {
     $('#hello').textContent = d.name;
     if (d.admin) {
       const bar = $('#asbar'); bar.classList.remove('hidden');
-      bar.innerHTML = `<select id="asSel"><option value="">👤 Kayadzi — админ</option>` +
+      bar.innerHTML = `<select id="asSel"><option value="">👤 ${esc(d.admin.me || d.name)} — админ</option>` +
         d.admin.names.map(n => `<option value="${esc(n)}" ${n === d.admin.as ? 'selected' : ''}>👁 Экран: ${esc(n)}</option>`).join('') + '</select>' +
         (d.admin.as ? `<div class="asnote">Всё, что внесёшь или передашь, запишется в таблицу ${esc(d.admin.as)}. Тестовые записи потом удали.</div>` : '');
       $('#asSel').onchange = e => { AS = e.target.value; PAY = null; PA = null; resetForm(); added.length = 0; listOffset = 0; give.sel = []; start(); };
