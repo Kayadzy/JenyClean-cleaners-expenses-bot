@@ -64,6 +64,31 @@
   .top { display: flex; justify-content: space-between; gap: 8px; }
   .amt { font-weight: 600; white-space: nowrap; }
   .meta { color: var(--muted); font-size: 13px; }
+  .oi { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .oi:first-child { border-top: 0; }
+  .oi.on .nm { font-weight: 600; }
+  .stp { display: flex; align-items: center; gap: 6px; flex: none; }
+  .stp button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; }
+  .stp .q { min-width: 22px; text-align: center; font-weight: 700; }
+  .stp .q.z { color: var(--muted); font-weight: 400; }
+  .trk { display: flex; gap: 4px; margin: 10px 0 8px; }
+  .trk div { flex: 1; text-align: center; font-size: 11px; color: var(--muted); }
+  .trk div i { display: block; height: 5px; border-radius: 3px; background: var(--line); margin-bottom: 4px; }
+  .trk div.on { color: var(--text); font-weight: 600; } .trk div.on i { background: var(--accent); }
+  .ord .its { font-size: 14px; line-height: 1.5; }
+  .osend { position: sticky; bottom: 76px; z-index: 5; }
+  .pdfb { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 3px 7px; font-size: 12px; cursor: pointer; margin-left: 6px; }
+  .cl { padding: 14px 14px 10px; }
+  .cl .clh { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .cl .name { font-size: 17px; font-weight: 700; line-height: 1.25; }
+  .cl .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 10px; background: var(--line); vertical-align: 2px; }
+  .cl .addr { color: var(--muted); font-size: 12px; margin-top: 2px; line-height: 1.3; }
+  .cl .tot { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .cl .time { margin: 10px 0 6px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+  .cl .time b { white-space: nowrap; }
+  .cl .ln { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .cl .ln small { color: var(--muted); font-size: 12px; }
+  .cl .ln .v { font-weight: 600; white-space: nowrap; }
   .office { font-size: 13px; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--soft); }
   .pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
   .pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.no { background: var(--bad-soft); color: var(--bad); } .pill.wait { background: var(--wait-soft); color: var(--wait); }
@@ -162,7 +187,8 @@ const L = STATIC ? (/^(ru|uk|be)/i.test(TGLANG) ? 'ru' : 'en') : (document.body.
 
 const TT = {
   ru: {
-    tabAdd: 'Добавить', tabGive: 'Передать', tabList: 'Траты', tabPay: 'Выплата', tabConfirm: 'Подтвердить', tabHand: 'На руках',
+    tabWork: 'Уборки и $', tabOrder: 'Средства', orderTitle: 'Заказ материалов', orderTo: n => `Заказ уйдёт: ${n}`, orderNote: 'Комментарий (размер футболки, срочно и т.п.)', orderSend: n => `Отправить заказ · ${n} шт.`, orderSent: n => `Заказ отправлен: ${n} ✅`, orderPick: 'Выбери позиции', orderRecent: 'Мои заказы', orderDone: 'собрано', orderNew: 'ждёт', stNew: 'Отправлен', stAcc: 'Принят', stPack: 'Собран', stGot: 'Получен', stCancel: 'Отменён', orderGot: '✅ Получила', orderCancel: 'Отменить', orderTrack: 'Мои заказы', orderNewBtn: '➕ Новый заказ', orderWait: n => `Ждём, когда ${n} примет заказ`, orderReady: 'Собрано — можно забирать', pdfSent: 'PDF придёт в чат с ботом 📄', pdfAll: 'PDF',
+    tabAdd: 'Трата', tabGive: 'Передать', tabList: 'Траты', tabPay: 'Выплата', tabConfirm: 'Подтвердить', tabHand: 'На руках',
     date: 'Дата', today: 'Сегодня', yesterday: 'Вчера', wd: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
     what: 'Что вносим', client: 'Клиент', clientPh: 'Или впиши имя клиента', pair: 'Откуда → куда', from: 'Откуда (клиент)', to: 'Куда (клиент)',
     manual: 'Другое', minutes: 'Минут в пути (вся поездка)', amount: 'Сумма, $',
@@ -171,6 +197,7 @@ const TT = {
     noClients: 'Уборок за этот день в таблице нет — впиши имя.', est: (v, r) => `≈ $${v} за доезд (${r}), после проверки офисом`,
     r1099: f => `первые ${f} мин не оплачиваются`, rW2: 'с первой минуты', justAdded: 'Только что добавлено',
     mapShot: 'Скриншот маршрута из карт (необязательно)', forMiles: 'за мили', byMaps: 'по картам',
+    clTime: 'Время', clPay: 'Уборка', clTravel: 'Доезд', clMiles: 'Мили', clTips: 'Чай', clReview: 'Отзыв', clLead: 'Бригадир', clMentor: 'Наставник', trainee: 'стажёр', perH: '/ч', mi: 'mi',
     cleanings: 'Уборки', noCleanings: 'Уборок за этот период пока нет', hoursShort: 'ч', cleanPay: 'Оплата за уборки', travelW: 'доезд', tipsW: 'чай', periodSummary: 'Сводка за период',
     extraBtn: '➕ Нет в списке — добавить', extraTitle: 'Кэш или чек, которого нет в списке', recvFrom: 'От кого получила', clientWord: 'Клиент',
     giveToX: 'Кому передала', keepIt: 'Пока у меня', handDate: 'Когда передала', recvDate: 'Когда получила', saveGive: 'Сохранить',
@@ -198,7 +225,8 @@ const TT = {
     need: 'Заполни', photoBig: 'Фото не загрузилось', office: 'Офис',
   },
   en: {
-    tabAdd: 'Add', tabGive: 'Hand over', tabList: 'Expenses', tabPay: 'Pay', tabConfirm: 'Confirm', tabHand: 'On hand',
+    tabWork: 'Jobs & $', tabOrder: 'Supplies', orderTitle: 'Supplies order', orderTo: n => `Order goes to: ${n}`, orderNote: 'Comment (T-shirt size, urgent, etc.)', orderSend: n => `Send order · ${n} pcs`, orderSent: n => `Order sent to ${n} ✅`, orderPick: 'Pick items', orderRecent: 'My orders', orderDone: 'packed', orderNew: 'waiting', stNew: 'Sent', stAcc: 'Accepted', stPack: 'Packed', stGot: 'Received', stCancel: 'Cancelled', orderGot: '✅ Received', orderCancel: 'Cancel', orderTrack: 'My orders', orderNewBtn: '➕ New order', orderWait: n => `Waiting for ${n} to accept`, orderReady: 'Packed — ready for pickup', pdfSent: 'The PDF will arrive in the bot chat 📄', pdfAll: 'PDF',
+    tabAdd: 'Expense', tabGive: 'Hand over', tabList: 'Expenses', tabPay: 'Pay', tabConfirm: 'Confirm', tabHand: 'On hand',
     date: 'Date', today: 'Today', yesterday: 'Yesterday', wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     what: 'What', client: 'Client', clientPh: 'Or type the client name', pair: 'From → to', from: 'From (client)', to: 'To (client)',
     manual: 'Other', minutes: 'Minutes on the road (whole trip)', amount: 'Amount, $',
@@ -207,6 +235,7 @@ const TT = {
     noClients: 'No cleanings found for this day — type the name.', est: (v, r) => `≈ $${v} travel pay (${r}), after office review`,
     r1099: f => `first ${f} min unpaid`, rW2: 'from the first minute', justAdded: 'Just added',
     mapShot: 'Map screenshot of the route (optional)', forMiles: 'mileage', byMaps: 'maps',
+    clTime: 'Time', clPay: 'Cleaning', clTravel: 'Travel', clMiles: 'Mileage', clTips: 'Tips', clReview: 'Review', clLead: 'Team lead', clMentor: 'Mentor', trainee: 'trainee', perH: '/h', mi: 'mi',
     cleanings: 'Cleanings', noCleanings: 'No cleanings in this period yet', hoursShort: 'h', cleanPay: 'Cleaning pay', travelW: 'travel', tipsW: 'tips', periodSummary: 'Period summary',
     extraBtn: '➕ Not in the list — add', extraTitle: 'Cash or check that is not in the list', recvFrom: 'Received from', clientWord: 'Client',
     giveToX: 'Handed to', keepIt: 'Still with me', handDate: 'Handed over on', recvDate: 'Received on', saveGive: 'Save',
@@ -296,7 +325,7 @@ const resetForm = () => Object.assign(form, { cat: null, client: '', from: '', t
 function tabs() {
   if (S.owner && S.isAdmin) return [['review', '✅', T.tabReview], ['feed', '📰', T.tabFeed], ['payall', '💵', T.tabPayAll], ['confirm', '📥', T.tabTransfers], ['hand', '👛', T.tabHand]];
   return S.owner ? [['confirm', '📥', T.tabConfirm], ['hand', '👛', T.tabHand]]
-    : [['add', '➕', T.tabAdd], ['give', '💸', T.tabGive], ['list', '📋', T.tabList], ['pay', '💵', T.tabPay]];
+    : [['list', '🧹', T.tabWork], ['pay', '💵', T.tabPay], ['add', '➕', T.tabAdd], ['give', '💸', T.tabGive], ['order', '🛒', T.tabOrder]];
 }
 function renderNav() {
   const badge = S.pending && S.pending.length ? `<span class="badge">${S.pending.length}</span>` : '';
@@ -306,7 +335,7 @@ function renderNav() {
 }
 function go(t) {
   tab = t; renderNav(); window.scrollTo(0, 0);
-  ({ add: viewAdd, give: viewGive, list: viewList, pay: viewPay, confirm: viewConfirm, hand: viewOwnerHand, review: viewReview, feed: viewFeed, payall: viewPayAll })[t]();
+  ({ add: viewAdd, give: viewGive, list: viewList, pay: viewPay, confirm: viewConfirm, hand: viewOwnerHand, review: viewReview, feed: viewFeed, payall: viewPayAll, order: viewOrder })[t]();
 }
 
 // ═════ ➕ Добавить ═════
@@ -597,13 +626,21 @@ function viewCleanings() {
     else {
       const tt = d.totals;
       h += `<div class="hero"><div class="lbl">${T.cleanings}: ${tt.count} · ${Math.round(tt.hours * 10) / 10} ${T.hoursShort}</div><div class="big">${usd(tt.total)}</div>` +
-        `<div class="sub2">${T.cleanPay} ${usd(tt.pay)}${tt.travel ? ' · ' + T.travelW + ' ' + usd(tt.travel) : ''}${tt.tips ? ' · ' + T.tipsW + ' ' + usd(tt.tips) : ''}</div></div>`;
+        `<div class="sub2">${T.cleanPay} ${usd(tt.pay)}${tt.travel + (tt.miles || 0) ? ' · ' + T.travelW + ' ' + usd(tt.travel + (tt.miles || 0)) : ''}${tt.tips ? ' · ' + T.tipsW + ' ' + usd(tt.tips) : ''}</div></div>`;
       let last = '';
       d.rows.slice().reverse().forEach(x => {
         if (x.date !== last) { h += `<h2>${short(x.date)} · ${T.wd[wday(x.date)]}</h2>`; last = x.date; }
-        h += `<div class="card item"><div class="ico">🧹</div><div class="body"><div class="top"><b>${esc(x.client)}</b><span class="amt">$${money(x.total)}</span></div>` +
-          `<div class="meta">${x.start && x.end ? esc(x.start) + '–' + esc(x.end) + ' · ' : ''}${x.hours} ${T.hoursShort} × $${money(x.rate)} = $${money(x.pay)}` +
-          `${x.travel ? ' · 🚗 $' + money(x.travel) : ''}${x.tips ? ' · 💵 ' + T.tipsW + ' $' + money(x.tips) : ''}${x.lead ? ' · ⭐ $' + money(x.lead) : ''}</div></div></div>`;
+        const ln = (icon, label, note, v) => `<div class="ln"><span>${icon} ${label}${note ? ` <small>${note}</small>` : ''}</span><span class="v">${v ? '$' + money(v) : '–'}</span></div>`;
+        const hrs = Math.round(x.hours * 100) / 100;
+        h += `<div class="card cl"><div class="clh"><div><div class="name">${esc(x.client)}${x.lead ? ' <span class="badge">👑 ' + T.clLead + '</span>' : ''}${x.trainees && x.trainees.length ? ' <span class="badge">🎓 ' + T.clMentor + '</span>' : ''}</div>${x.address ? `<div class="addr">📍 ${esc(x.address)}</div>` : ''}</div><div class="tot">$${money(x.total)}</div></div>` +
+          `<div class="time"><span>🕗 ${x.start || x.end ? esc(x.start || '?') + ' – ' + esc(x.end || '…') : T.clTime}</span><b>${hrs} ${T.hoursShort}</b></div>` +
+          ln('🧹', T.clPay, `${hrs} ${T.hoursShort} × $${money(x.rate)}${T.perH}`, x.pay) +
+          (x.travel || x.travelMin ? ln('🚗', T.clTravel, x.travelMin ? `${x.travelMin} ${T.min}` : '', x.travel) : '') +
+          (x.milesPay || x.miles ? ln('🛣', T.clMiles, x.miles ? `${x.miles} ${T.mi}` : '', x.milesPay) : '') +
+          (x.tips ? ln('💵', T.clTips, '', x.tips) : '') +
+          (x.review || x.reviewType ? ln('⭐', T.clReview, esc(x.reviewType || ''), x.review) : '') +
+          (x.lead ? ln('👑', T.clLead, '', x.lead) : '') +
+          (x.trainees && x.trainees.length ? `<div class="ln"><span>🎓 ${T.clMentor} <small>${T.trainee}: ${esc(x.trainees.join(', '))}</small></span><span class="v">✓</span></div>` : '') + '</div>';
       });
     }
     if (d.summary && d.summary.length) {
@@ -843,6 +880,64 @@ function viewFeed() {
   }).catch(e => failed(e, viewFeed));
 }
 
+// ═════ 🛒 Заказ материалов ═════
+let SUP = null; const order = { q: {}, note: '' };
+function viewOrder() {
+  if (SUP) renderOrder(); else loading();   // показываем сразу, статусы обновляем каждый раз
+  call('supplies').then(d => { SUP = d; renderOrder(); }).catch(e => failed(e, viewOrder));
+}
+function orderCard(r) {
+  const steps = [['new', T.stNew], ['accepted', T.stAcc], ['packed', T.stPack], ['got', T.stGot]];
+  const idx = steps.findIndex(s => s[0] === r.st);
+  const trk = r.st === 'cancel' ? `<div class="meta" style="margin:8px 0">✖️ ${T.stCancel}</div>`
+    : `<div class="trk">${steps.map((s, i) => `<div class="${i <= idx ? 'on' : ''}"><i></i>${s[1]}</div>`).join('')}</div>`;
+  const hint = r.st === 'new' ? T.orderWait(r.to) : r.st === 'packed' ? T.orderReady : '';
+  const btns = (r.st === 'new' ? `<button class="btn small ghost" data-oid="${esc(r.id)}" data-ost="c">${T.orderCancel}</button>` : '') +
+    (r.st !== 'got' && r.st !== 'cancel' ? `<button class="btn small ${r.st === 'packed' ? 'ok' : 'ghost'}" data-oid="${esc(r.id)}" data-ost="g">${T.orderGot}</button>` : '');
+  return `<div class="card ord"><div class="top meta"><span>🛒 ${esc(r.when)}</span><span>${esc(r.to)}</span></div>${trk}` +
+    `<div class="its">${r.items.map(i => `${esc(i.name)}${i.qty ? ` — <b>${i.qty}</b>` : ''}`).join('<br>')}</div>` +
+    (r.note ? `<div class="meta" style="margin-top:4px">💬 ${esc(r.note)}</div>` : '') +
+    (hint ? `<div class="hint">${esc(hint)}</div>` : '') + (btns ? `<div class="row2" style="margin-top:10px">${btns}</div>` : '') + '</div>';
+}
+function orderCount() { return Object.keys(order.q).reduce((s, k) => s + (order.q[k] || 0), 0); }
+function renderOrder() {
+  let h = '';
+  const active = (SUP.recent || []).filter(r => r.st !== 'got' && r.st !== 'cancel'), past = (SUP.recent || []).filter(r => r.st === 'got' || r.st === 'cancel');
+  if (SUP.recent && SUP.recent.length) {
+    h += `<h2>${T.orderTrack}</h2>` + active.concat(past.slice(0, 3)).map(orderCard).join('');
+  }
+  h += `<h2>${T.orderNewBtn.replace('➕ ', '')}</h2><div class="hint" style="margin:0 2px 6px">${esc(T.orderTo(SUP.to))}</div>`;
+  SUP.groups.forEach(g => {
+    h += `<h2>${esc(g.title)}</h2><div class="card">` + g.items.map(it => {
+      const q = order.q[it.id] || 0;
+      return `<div class="oi ${q ? 'on' : ''}"><span class="nm">${esc(it.name)}</span><span class="stp"><button data-m="${it.id}">−</button><span class="q ${q ? '' : 'z'}" id="q${it.id}">${q}</span><button data-p="${it.id}">+</button></span></div>`;
+    }).join('') + '</div>';
+  });
+  h += `<div class="card"><label class="f" style="margin-top:0">${T.orderNote}</label><textarea id="onote" rows="2">${esc(order.note)}</textarea></div>`;
+  const n = orderCount();
+  h += `<div class="osend" ${n || order.note.trim() ? '' : 'style="display:none"'}><button class="btn" id="osend" ${n || order.note.trim() ? '' : 'disabled'}>${n ? T.orderSend(n) : T.orderPick}</button></div>`;
+  const v = $('#view'); v.innerHTML = h;
+  v.querySelectorAll('[data-ost]').forEach(b => b.onclick = () => {
+    b.disabled = true;
+    call('orderStep', { id: b.dataset.oid, act: b.dataset.ost }).then(() => { SUP = null; viewOrder(); }).catch(e => { b.disabled = false; toast(errMsg(e), true); });
+  });
+  const upd = id => {
+    const q = order.q[id] || 0, el = $('#q' + id);
+    el.textContent = q; el.classList.toggle('z', !q); el.closest('.oi').classList.toggle('on', !!q);
+    const c = orderCount(), b = $('#osend');
+    b.disabled = !(c || order.note.trim()); b.textContent = c ? T.orderSend(c) : T.orderPick; b.parentNode.style.display = b.disabled ? 'none' : '';
+  };
+  v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const id = b.dataset.p; order.q[id] = Math.min(99, (order.q[id] || 0) + 1); upd(id); });
+  v.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const id = b.dataset.m; order.q[id] = Math.max(0, (order.q[id] || 0) - 1); if (!order.q[id]) delete order.q[id]; upd(id); });
+  $('#onote').oninput = e => { order.note = e.target.value; const b = $('#osend'); b.disabled = !(orderCount() || order.note.trim()); b.parentNode.style.display = b.disabled ? 'none' : ''; };
+  $('#osend').onclick = () => {
+    const b = $('#osend'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('order', { items: Object.keys(order.q).map(id => ({ id: +id, qty: order.q[id] })), note: order.note }).then(r => {
+      toast(T.orderSent(r.to)); order.q = {}; order.note = ''; SUP = null; viewOrder();
+    }).catch(e => { toast(errMsg(e), true); renderOrder(); });
+  };
+}
+
 // ═════ Админ: 💵 Выплаты всем ═════
 let PA = null; const pa = { ym: null, half: null };
 function viewPayAll() {
@@ -872,13 +967,18 @@ function renderPayAll() {
   h += `<div class="seg" id="pah"><button class="${pa.half === 1 ? 'on' : ''}" data-h="1">1–15</button><button class="${pa.half === 2 ? 'on' : ''}" data-h="2">16–${label2 && pa.half === 2 ? label2.split('–')[1] : '…'}</button><button class="${!pa.half ? 'on' : ''}" data-h="0">${T.month}</button></div>`;
   h += `<div class="hero"><div class="lbl">${T.pay} · ${mName(pa.ym)}${pa.half ? ', ' + esc(label2) : ''}</div><div class="big">${usd(tot.p)}</div><div class="sub2">${T.earned}: ${usd(tot.e)}${tot.d ? ' · ' + T.ded + ': ' + usd(tot.d) : ''}</div></div>`;
   h += `<div class="tblwrap"><table class="t"><tr><th>${T.cleaner}</th><th class="n">${T.earned}</th><th class="n">${T.ded}</th><th class="n">${T.pay}</th></tr>` +
-    rows.map(r => `<tr><td><a href="#" data-p="${esc(r.name)}" style="color:var(--accent);text-decoration:none;font-weight:600">${esc(r.name)}</a></td><td class="n">${usd(r.e)}</td><td class="n" style="color:${r.d ? 'var(--bad)' : 'inherit'}">${r.d ? usd(r.d) : '—'}</td><td class="n"><b>${usd(r.p)}</b></td></tr>`).join('') +
+    rows.map(r => `<tr><td><a href="#" data-p="${esc(r.name)}" style="color:var(--accent);text-decoration:none;font-weight:600">${esc(r.name)}</a><button class="pdfb" data-pdf="${esc(r.name)}">📄</button></td><td class="n">${usd(r.e)}</td><td class="n" style="color:${r.d ? 'var(--bad)' : 'inherit'}">${r.d ? usd(r.d) : '—'}</td><td class="n"><b>${usd(r.p)}</b></td></tr>`).join('') +
     `<tr><td><b>${T.total}</b></td><td class="n"><b>${usd(tot.e)}</b></td><td class="n"><b>${tot.d ? usd(tot.d) : '—'}</b></td><td class="n"><b>${usd(tot.p)}</b></td></tr></table></div>`;
   h += `<div class="hint" style="text-align:center">${T.openPay}. ${T.payNote}</div>`;
   const v = $('#view'); v.innerHTML = h;
   v.querySelectorAll('#pam .chip').forEach(b => b.onclick = () => { pa.ym = b.dataset.v; renderPayAll(); });
   v.querySelectorAll('#pah button').forEach(b => b.onclick = () => { pa.half = +b.dataset.h; renderPayAll(); });
   v.querySelectorAll('[data-p]').forEach(a => a.onclick = e => { e.preventDefault(); AS = a.dataset.p; PAY = null; tab = 'pay'; startAs('pay'); });
+  v.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => {
+    b.disabled = true; b.textContent = '…';
+    call('statementPdf', { name: b.dataset.pdf, ym: pa.ym, half: pa.half }).then(() => { b.textContent = '✅'; toast(T.pdfSent); })
+      .catch(e => { b.disabled = false; b.textContent = '📄'; toast(errMsg(e), true); });
+  });
   const on = $('#pam .chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 
@@ -895,10 +995,10 @@ function start(tabAfter) {
       bar.innerHTML = `<select id="asSel"><option value="">👤 ${esc(d.admin.me || d.name)} — админ</option>` +
         d.admin.names.map(n => `<option value="${esc(n)}" ${n === d.admin.as ? 'selected' : ''}>👁 Экран: ${esc(n)}</option>`).join('') + '</select>' +
         (d.admin.as ? `<div class="asnote">Всё, что внесёшь или передашь, запишется в таблицу ${esc(d.admin.as)}. Тестовые записи потом удали.</div>` : '');
-      $('#asSel').onchange = e => { AS = e.target.value; PAY = null; PA = null; resetForm(); added.length = 0; listOffset = 0; give.sel = []; start(); };
+      $('#asSel').onchange = e => { AS = e.target.value; PAY = null; PA = null; SUP = null; resetForm(); added.length = 0; listOffset = 0; give.sel = []; start(); };
     }
     $('#hdrSub').textContent = short(d.today);
-    go(tabAfter || (d.owner ? (d.isAdmin ? 'review' : 'confirm') : (d.pending && d.pending.length ? 'give' : 'add')));
+    go(tabAfter || (d.owner ? (d.isAdmin ? 'review' : 'confirm') : (d.pending && d.pending.length ? 'give' : 'list')));
   }).catch(e => failed(e, start));
 }
 start();
