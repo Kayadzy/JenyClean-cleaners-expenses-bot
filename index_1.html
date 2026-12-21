@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>JenyClean</title>
+<style>
+  :root {
+    --bg: #f4f5f8; --card: #ffffff; --text: #16181d; --muted: #6b7280; --line: #e5e7eb;
+    --accent: #2f6fed; --accent-ink: #ffffff; --soft: #eaf0fe;
+    --ok: #15803d; --ok-soft: #e7f6ec; --bad: #b91c1c; --bad-soft: #fdecec; --wait: #a16207; --wait-soft: #fdf6e3;
+    --radius: 14px;
+  }
+  /* тёмная тема в стиле ночного Telegram: мягкий сине-серый вместо чёрного */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1621; --card: #17212b; --text: #e9eef3; --muted: #7f91a4; --line: #22303f;
+      --accent: #5288c1; --accent-ink: #ffffff; --soft: #1d2b3a;
+      --ok: #62c98b; --ok-soft: #173326; --bad: #ec7a7a; --bad-soft: #3a2024; --wait: #e0b65a; --wait-soft: #342c18;
+    }
+  }
+  :root.tg-dark { --ok: #62c98b; --ok-soft: #173326; --bad: #ec7a7a; --bad-soft: #3a2024; --wait: #e0b65a; --wait-soft: #342c18; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { padding: 8px 16px 100px; max-width: 560px; margin: 0 auto; }
+  header { padding: 14px 16px 4px; max-width: 560px; margin: 0 auto; display: flex; justify-content: space-between; align-items: baseline; }
+  header h1 { font-size: 20px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  h2 { font-size: 13px; margin: 18px 2px 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; border: 1px solid var(--line); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips.scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chips.scroll::-webkit-scrollbar { display: none; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 9px 14px; font-size: 15px; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .chip small { opacity: .75; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  label.f:first-child { margin-top: 0; }
+  input[type=text], input[type=number], input[type=date], textarea {
+    width: 100%; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px; outline: none; -webkit-appearance: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 15px; font: 600 17px/1 inherit; font-family: inherit;
+         background: var(--accent); color: var(--accent-ink); cursor: pointer; margin-top: 16px; }
+  .btn:disabled { opacity: .5; }
+  .btn.ghost { background: var(--soft); color: var(--accent); }
+  .btn.small { display: inline-block; width: auto; padding: 10px 14px; font-size: 15px; margin: 0; }
+  .btn.ok { background: var(--ok); color: #fff; } .btn.bad { background: var(--bad-soft); color: var(--bad); }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-size: 14px; }
+  .toggle { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; margin-top: 14px; }
+  .toggle .sw { width: 46px; height: 28px; border-radius: 999px; background: var(--line); position: relative; flex: none; transition: .15s; }
+  .toggle .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .toggle.on .sw { background: var(--accent); } .toggle.on .sw::after { left: 21px; }
+  .toggle b { display: block; } .toggle small { color: var(--muted); }
+  .photo { display: flex; align-items: center; gap: 10px; }
+  .photo img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; }
+  .item { display: flex; gap: 10px; align-items: flex-start; }
+  .item .ico { font-size: 20px; width: 28px; text-align: center; }
+  .item .body { flex: 1; min-width: 0; }
+  .top { display: flex; justify-content: space-between; gap: 8px; }
+  .amt { font-weight: 600; white-space: nowrap; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .isb { border: 0; background: none; color: var(--muted); font-size: 13px; padding: 8px 0 0; cursor: pointer; font-family: inherit; }
+  .isb.sm { padding: 0 2px; font-size: 15px; }
+  .ov { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .ov .sheet { background: var(--bg); width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 16px 16px 24px; max-height: 88vh; overflow: auto; }
+  .ov .sheet h3 { margin: 0 0 4px; font-size: 18px; }
+  .iss .q { white-space: pre-line; margin: 6px 0; font-size: 15px; }
+  .iss .ans { white-space: pre-line; border-left: 3px solid var(--accent); padding-left: 8px; margin-top: 6px; font-size: 14px; }
+  .asrow { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  .asbtn { border: 1px dashed var(--line); background: none; color: var(--muted); border-radius: 10px; padding: 7px 10px; font: 13px inherit; font-family: inherit; cursor: pointer; }
+  .oi { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .oi:first-child { border-top: 0; }
+  .oi.on .nm { font-weight: 600; }
+  .stp { display: flex; align-items: center; gap: 6px; flex: none; }
+  .stp button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; }
+  .stp .q { min-width: 22px; text-align: center; font-weight: 700; }
+  .stp .q.z { color: var(--muted); font-weight: 400; }
+  .trk { display: flex; gap: 4px; margin: 10px 0 8px; }
+  .trk div { flex: 1; text-align: center; font-size: 11px; color: var(--muted); }
+  .trk div i { display: block; height: 5px; border-radius: 3px; background: var(--line); margin-bottom: 4px; }
+  .trk div.on { color: var(--text); font-weight: 600; } .trk div.on i { background: var(--accent); }
+  .ord .its { font-size: 14px; line-height: 1.5; }
+  .sk { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .sk:first-child { border-top: 0; }
+  .sk .nm small { display: block; color: var(--muted); font-size: 12px; }
+  .sk .num { font-weight: 700; white-space: nowrap; text-align: right; }
+  .sk.low .num { color: var(--bad); } .sk.low .nm small { color: var(--bad); }
+  .sk input { width: 72px; text-align: center; padding: 8px; flex: none; }
+  .lowbox { border-left: 4px solid var(--bad); }
+  .osend { position: sticky; bottom: 76px; z-index: 5; }
+  .pdfb { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 3px 7px; font-size: 12px; cursor: pointer; margin-left: 6px; }
+  .cl { padding: 14px 14px 10px; cursor: pointer; }
+  .cl .chev { color: var(--muted); font-weight: 400; display: inline-block; transition: transform .15s; }
+  .cl.open .chev { transform: rotate(180deg); }
+  .cl .time { margin-bottom: 0 !important; }
+  .cl .det { margin-top: 6px; }
+  .pendb { display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid var(--bad); background: var(--bad-soft); color: var(--text); font: 600 15px inherit; font-family: inherit; padding: 13px 14px; cursor: pointer; }
+  details.fold { margin-top: 18px; }
+  details.fold summary { list-style: none; cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin: 0 2px 8px; }
+  details.fold summary::-webkit-details-marker { display: none; }
+  details.fold summary::after { content: ' ▾'; }
+  details.fold[open] summary::after { content: ' ▴'; }
+  .cl .clh { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .cl .name { font-size: 17px; font-weight: 700; line-height: 1.25; }
+  .cl .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 10px; background: var(--line); vertical-align: 2px; }
+  .cl .addr { color: var(--muted); font-size: 12px; margin-top: 2px; line-height: 1.3; }
+  .cl .tot { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .cl .time { margin: 10px 0 6px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+  .cl .time b { white-space: nowrap; }
+  .cl .ln { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .cl .ln small { color: var(--muted); font-size: 12px; }
+  .cl .ln .v { font-weight: 600; white-space: nowrap; }
+  .office { font-size: 13px; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--soft); }
+  .pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.no { background: var(--bad-soft); color: var(--bad); } .pill.wait { background: var(--wait-soft); color: var(--wait); }
+  .del { border: 0; background: none; color: var(--muted); font-size: 18px; padding: 0 4px; cursor: pointer; }
+  .sel { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .sel:last-child { border-bottom: 0; }
+  .box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; color: transparent; }
+  .sel.on .box { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .tot { display: flex; justify-content: space-between; padding: 5px 0; }
+  .per { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .per button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; width: 44px; height: 40px; font-size: 18px; }
+  .per button:disabled { opacity: .3; }
+  /* выплата */
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--line); border-radius: 12px; padding: 3px; gap: 3px; margin: 10px 0; }
+  .seg button { border: 0; background: none; color: var(--text); padding: 9px 4px; border-radius: 9px; font: 600 14px inherit; font-family: inherit; }
+  .seg button.on { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .hero { background: var(--accent); color: var(--accent-ink); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; }
+  .hero .lbl { opacity: .85; font-size: 14px; } .hero .big { font-size: 32px; font-weight: 700; letter-spacing: -.01em; }
+  .hero .sub2 { opacity: .85; font-size: 13px; margin-top: 2px; }
+  .pl { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .pl:last-child { border-bottom: 0; }
+  .pl .v { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 500; }
+  .pl.total { font-weight: 700; } .pl.neg .v { color: var(--bad); }
+  .stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat div { background: var(--bg); border-radius: 10px; padding: 8px; text-align: center; }
+  .stat b { display: block; font-size: 18px; } .stat span { font-size: 12px; color: var(--muted); }
+  .late { border-left: 4px solid var(--wait); }
+  .late.good { border-left-color: var(--ok); }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line);
+        display: flex; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+  nav button { flex: 1; border: 0; background: none; color: var(--muted); padding: 9px 2px 10px; font-size: 11px; position: relative; font-family: inherit; }
+  nav button .i { display: block; font-size: 21px; margin-bottom: 2px; }
+  nav button.on { color: var(--accent); }
+  nav .badge { position: absolute; top: 4px; left: 55%; background: var(--bad); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 6px; }
+  .toast { position: fixed; left: 16px; right: 16px; bottom: 84px; padding: 13px 16px; border-radius: 12px; background: var(--text); color: var(--bg);
+           text-align: center; opacity: 0; transform: translateY(10px); transition: .2s; pointer-events: none; z-index: 9; }
+  .toast.show { opacity: 1; transform: none; }
+  .toast.err { background: var(--bad); color: #fff; }
+  .asbar { max-width: 560px; margin: 4px auto 0; padding: 0 16px; }
+  .asbar select { width: 100%; font: 600 15px inherit; font-family: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--wait); background: var(--wait-soft); color: var(--text); }
+  .asnote { font-size: 12px; color: var(--wait); margin-top: 4px; }
+  .empty { text-align: center; color: var(--muted); padding: 28px 8px; }
+  .spin { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s .8s linear infinite; vertical-align: -3px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+  a { color: var(--accent); }
+  :root.tg { --soft: color-mix(in srgb, var(--accent) 14%, var(--card)); --line: color-mix(in srgb, var(--muted) 22%, transparent); }
+  .toast { box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+  .tblwrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.t th, table.t td { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  table.t th { color: var(--muted); font-weight: 600; background: var(--bg); position: sticky; top: 0; }
+  table.t td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  table.t tr:last-child td { border-bottom: 0; }
+  .linkbtn { display: block; text-align: center; margin: 12px 0 4px; color: var(--accent); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body data-k="<?= key ?>" data-l="<?= lang ?>">
+<header><h1 id="hello">JenyClean</h1><span class="sub" id="hdrSub"></span></header>
+<div class="asbar hidden" id="asbar"></div>
+<main id="view"><div class="empty"><span class="spin"></span></div></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function () {
+'use strict';
+// Если страница размещена отдельно (GitHub Pages) — сюда адрес веб-приложения Apps Script (…/exec).
+const STATIC_API = new URLSearchParams(location.search).get('api') || '';
+const TG = window.Telegram && window.Telegram.WebApp;
+try { if (TG) { TG.ready(); TG.expand(); } } catch (e) { /* не в Telegram */ }
+// Цвета — из темы Telegram (светлая/тёмная, как у человека в настройках)
+function applyTheme() {
+  if (!TG || !TG.themeParams || !TG.themeParams.bg_color) return;
+  const p = TG.themeParams, st = document.documentElement.style;
+  const set = (v, c) => { if (c) st.setProperty(v, c); };
+  document.documentElement.classList.add('tg');
+  document.documentElement.classList.toggle('tg-dark', TG.colorScheme === 'dark');
+  set('--bg', p.secondary_bg_color || p.bg_color);
+  set('--card', p.section_bg_color || p.bg_color);
+  set('--text', p.text_color);
+  set('--muted', p.hint_color || p.subtitle_text_color);
+  set('--accent', p.button_color || p.link_color);
+  set('--accent-ink', p.button_text_color || '#ffffff');
+  if (p.destructive_text_color) set('--bad', p.destructive_text_color);
+  try { TG.setHeaderColor(p.secondary_bg_color || p.bg_color); TG.setBackgroundColor(p.secondary_bg_color || p.bg_color); } catch (e) { /* старый Telegram */ }
+}
+try { applyTheme(); if (TG) TG.onEvent('themeChanged', applyTheme); } catch (e) { /* ignore */ }
+const URLK = new URLSearchParams(location.search).get('k') || '';
+const KEY = /^<\?/.test(document.body.dataset.k || '') ? URLK : document.body.dataset.k;
+const STATIC = /^<\?/.test(document.body.dataset.l || '');
+const TGLANG = (TG && TG.initDataUnsafe && TG.initDataUnsafe.user && TG.initDataUnsafe.user.language_code) || navigator.language || '';
+// до загрузки данных: язык Telegram (русский/украинский → ru, остальное → en); после загрузки — язык клинерши из таблицы
+const L = STATIC ? (/^(ru|uk|be)/i.test(TGLANG) ? 'ru' : 'en') : (document.body.dataset.l === 'en' ? 'en' : 'ru');
+
+const TT = {
+  ru: {
+    tabWork: 'Уборки и $', tabIn: 'Внести', segExp: 'Трата', segGive: 'Передать $', pendBanner: n => `📥 Тебе передали деньги — подтверди (${n})`, more: 'подробнее', tabOrder: 'Средства', tabStock: 'Склад', tabRestock: 'Закупка', rsNew: 'Новая закупка', rsHint: 'Сколько купить — для того, что заканчивается, уже подставлено. Можно поменять или добавить.', rsSend: n => `Отправить Жене · ${n} поз.`, rsSent: n => `Отправлено: ${n} ✅`, rsMine: 'Закупки', rsNone: 'Закупок нет 👌', rsSt: { new: 'Отправлен', accepted: 'Принят', bought: 'Куплено', got: 'На складе', cancel: 'Отменён' }, rsAccept: '👍 Принято', rsBought: '🛍 Купила', rsGot: '📥 Приняла на склад', rsCancel: 'Отменить', rsFrom: 'Закупка для склада', rsPersonal: 'Заказы Дианы для себя', rsDone: 'Завершённые', rsNote: 'Комментарий (магазин, срочно…)', rsBuyer: n => `Закупку делает: ${n}`, rsAlready: n => `уже заказано ${n}`, rsGotHint: 'Когда привезут — нажми «Приняла на склад», остатки прибавятся сами.', skOrders: 'Заказы', skStock: 'Остатки', skIn: 'Приход', skCount: 'Пересчёт', skLow: n => `Надо купить: ${n} поз.`, skAllOk: 'Всё в норме 👌', skSendList: '📨 Прислать список в Telegram', skSent: 'Список отправлен в чат с ботом', skMin: 'мин', skBuy: 'купить', skNoMin: 'минимум не задан', skSaveIn: 'Сохранить приход', skSaveCount: 'Сохранить пересчёт', skSaved: 'Склад обновлён ✅', skHintIn: 'Сколько купила/привезла — прибавится к остатку.', skHintCount: 'Сколько есть на самом деле — заменит остаток.', skHintMin: 'Минимум и «держать» — во вкладке «Приход» → «Минимум»', skMinTab: 'Минимум', skKeep: 'держать', skHintMinSet: 'Минимум — при каком остатке пора докупать. Держать — до скольких докупать (пусто = минимум × 2).', skSaveMin: 'Сохранить минимумы', skOpenSheet: 'Открыть таблицу склада', skNoOrders: 'Новых заказов нет 👌', skAccept: '👍 Принято', skPacked: '📦 Собрала', skFrom: 'от', orderTitle: 'Заказ материалов', orderTo: n => `Заказ уйдёт: ${n}`, orderNote: 'Комментарий (размер футболки, срочно и т.п.)', orderSend: n => `Отправить заказ · ${n} шт.`, orderSent: n => `Заказ отправлен: ${n} ✅`, orderPick: 'Выбери позиции', orderRecent: 'Мои заказы', orderDone: 'собрано', orderNew: 'ждёт', stNew: 'Отправлен', stAcc: 'Принят', stPack: 'Собран', stGot: 'Получен', stCancel: 'Отменён', orderGot: '✅ Получила', orderCancel: 'Отменить', orderTrack: 'Мои заказы', orderNewBtn: '➕ Новый заказ', orderWait: n => `Ждём, когда ${n} примет заказ`, orderReady: 'Собрано — можно забирать', pdfSent: 'PDF придёт в чат с ботом 📄', pdfAll: 'PDF',
+    tabAdd: 'Трата', tabGive: 'Передать', tabList: 'Траты', tabPay: 'Выплата', tabConfirm: 'Подтвердить', tabHand: 'На руках',
+    date: 'Дата', today: 'Сегодня', yesterday: 'Вчера', wd: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
+    what: 'Что вносим', client: 'Клиент', clientPh: 'Или впиши имя клиента', pair: 'Откуда → куда', from: 'Откуда (клиент)', to: 'Куда (клиент)',
+    manual: 'Другое', minutes: 'Минут в пути (вся поездка)', amount: 'Сумма, $',
+    cashType: 'Кэш или чек', whatBought: 'Что купила / за что трата', comment: 'Комментарий', commentPh: 'Необязательно', photo: 'Фото чека',
+    addPhoto: '📷 Добавить фото', changePhoto: 'Заменить', save: 'Сохранить', saving: 'Сохраняю…', saved: 'Записано ✅',
+    noClients: 'Уборок за этот день в таблице нет — впиши имя.', est: (v, r) => `≈ $${v} за доезд (${r}), после проверки офисом`,
+    r1099: f => `первые ${f} мин не оплачиваются`, rW2: 'с первой минуты', justAdded: 'Только что добавлено',
+    mapShot: 'Скриншот маршрута из карт (необязательно)', forMiles: 'за мили', byMaps: 'по картам',
+    clTime: 'Время', clPay: 'Уборка', clTravel: 'Доезд', clMiles: 'Мили', clTips: 'Чай', clReview: 'Отзыв', clLead: 'Бригадир', clMentor: 'Наставник', clTrainee: 'Со стажёром', traineeNoName: 'имя ещё не внесено', trainee: 'стажёр', perH: '/ч', mi: 'mi',
+    cleanings: 'Уборки', noCleanings: 'Уборок за этот период пока нет', hoursShort: 'ч', cleanPay: 'Оплата за уборки', travelW: 'доезд', tipsW: 'чай', periodSummary: 'Сводка за период',
+    extraBtn: '➕ Нет в списке — добавить', extraTitle: 'Кэш или чек, которого нет в списке', recvFrom: 'От кого получила', clientWord: 'Клиент',
+    giveToX: 'Кому передала', keepIt: 'Пока у меня', handDate: 'Когда передала', recvDate: 'Когда получила', saveGive: 'Сохранить',
+    savedKept: 'Записано ✅', viewCards: 'Карточки', viewTable: 'Таблица', mySheet: '📄 Моя Google-таблица',
+    thDate: 'Дата', thWhat: 'Что', thWho: 'Клиент', thSum: 'Сумма', thSt: 'Статус',
+    tabReview: 'Траты', tabIssues: 'Вопросы', tabStatements: 'Расчётки', tabMoney: 'Деньги', wrong: 'Что-то не так', wrongPay: '⚠️ Что-то не так с выплатой', issTitle: 'Что не так?', issTopic: 'О чём', issText: 'Опиши, что не так и как должно быть', issPhoto: '📷 Добавить фото/скриншот', issSend: 'Отправить в офис', issSent: 'Отправлено в офис — ответ придёт в Telegram ✅', issMine: 'Мои вопросы', issNone: 'Открытых вопросов нет 👌', issDone: 'Решённые', issReply: '💬 Ответить', issFixed: '✅ Исправлено', issOk: '❌ Всё верно', issAnswerPh: 'Ответ клинерше', issOkPh: 'Почему всё верно — объяснение для клинерши', issSendAns: 'Отправить', issSt: { open: 'Новый', work: 'В работе', fixed: 'Исправлено', ok: 'Всё верно' }, issFrom: 'О чём', stmHint: 'PDF придёт в чат с ботом — его можно переслать клинерше', stmDl: '📄 Скачать', stmDlAll: n => `📄 Скачать все (${n})`, stmSentAll: n => `Отправлено PDF: ${n}`, asBtn: '👁 Посмотреть как клинер', asOn: n => `👁 Экран: ${n}`, asExit: '✖ Выйти', toPay: 'К выплате', reviewEmpty: 'Все траты проверены 👌', approveWho: (n, k) => `✅ Одобрить все у ${n} (${k})`, waitN: n => `Ждут проверки: ${n}`,
+    tabFeed: 'Лента', tabPayAll: 'Выплаты', tabTransfers: 'Передачи',
+    all: 'Все', approve: '✅ Проверено', reject: '❌ Отклонить', rejectDo: 'Отклонить', reason: 'Причина (необязательно, увидит клинерша)',
+    approveAll: n => `✅ Подтвердить все показанные (${n})`, approveAllQ: n => `Отметить «Проверено» ${n} записей?`, allReviewed: 'Всё проверено 👌',
+    unsynced: 'Ещё не в офисной таблице — придут утром после переноса:', koala: 'Уборки в этот день', found: 'уборка найдена',
+    approved: 'Проверено ✅', rejectedOk: 'Отклонено', today2: 'Сегодня', periodW: 'Период', feedEmpty: 'Пока ничего не внесено',
+    earned: 'Начислено', ded: 'Удержано', pay: 'К выплате', total: 'Итого', cleaner: 'Клинерша', openPay: 'Нажми на имя — откроется её выплата',
+    monthsRu: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+    autoPair: 'В этот день две уборки — клиенты выбраны сами.',
+    seaT: '🏙 Сиэтл', seaD: 'Поездка в Сиэтл, из Сиэтла или по Сиэтлу — все минуты по ставке Сиэтла',
+    onHand: 'На руках', nothingOnHand: 'На руках ничего нет 👌', pick: 'Отметь, что передаёшь', giveTo: 'Кому', giveDate: 'Когда передала',
+    give: s => `Передать ${s}`, given: to => `Отмечено. Жду подтверждения от ${to}.`, notLinked: to => `${to} ещё не в боте — подтвердит офис.`,
+    waiting: 'Ждёт подтверждения', incoming: 'Тебе передают', got: 'Получила', notGot: 'Не получала',
+    confirmed: 'Подтверждено ✅', rejected: 'Отмечено: не получала', cash: 'Кэш', check: 'Чек',
+    totals: 'Итого за период', reimb: 'Парковки, дороги, закупки', travelPay: 'Доезд к оплате', cashGot: 'Кэш получен', checkGot: 'Чеки получены',
+    pendingN: 'На проверке', empty: 'Записей за этот период нет', st: { ok: 'проверено', no: 'отклонено', wait: 'на проверке' },
+    delQ: 'Удалить эту запись?', deleted: 'Удалено', delGone: 'Запись уже проверена — не удаляю',
+    month: 'Месяц', toPay: 'К выплате', ref: 'Справочно', payNote: 'Цифры обновляются раз в день (утром).', noPay: 'Сводка пока недоступна',
+    lateT: 'Опоздания за месяц', late: (n, m) => `${n} раз(а), всего ${m} мин`, noLate: 'Опозданий нет 👍', payEmpty: 'За этот период данных пока нет',
+    nothingPending: 'Ничего не ждёт подтверждения 👌', handNobody: 'ни у кого', min: 'мин', err: 'Ошибка', retry: 'Повторить',
+    need: 'Заполни', photoBig: 'Фото не загрузилось', office: 'Офис',
+  },
+  en: {
+    tabWork: 'Jobs & $', tabIn: 'Add', segExp: 'Expense', segGive: 'Hand over $', pendBanner: n => `📥 Someone handed you money — please confirm (${n})`, more: 'details', tabOrder: 'Supplies', tabStock: 'Stock', tabRestock: 'Purchase', rsNew: 'New purchase', rsHint: 'Quantities for what is running low are filled in. You can change or add.', rsSend: n => `Send to Jeny · ${n} items`, rsSent: n => `Sent to ${n} ✅`, rsMine: 'Purchases', rsNone: 'No purchases 👌', rsSt: { new: 'Sent', accepted: 'Accepted', bought: 'Bought', got: 'In stock', cancel: 'Cancelled' }, rsAccept: '👍 Accept', rsBought: '🛍 Bought', rsGot: '📥 Received to stock', rsCancel: 'Cancel', rsFrom: 'Stock purchase', rsPersonal: 'Diana’s own orders', rsDone: 'Done', rsNote: 'Comment (store, urgent…)', rsBuyer: n => `Purchase by: ${n}`, rsAlready: n => `already ordered ${n}`, rsGotHint: 'When it arrives — tap “Received to stock”, stock updates itself.', skOrders: 'Orders', skStock: 'In stock', skIn: 'Received', skCount: 'Recount', skLow: n => `To buy: ${n} items`, skAllOk: 'All good 👌', skSendList: '📨 Send the list to Telegram', skSent: 'The list was sent to the bot chat', skMin: 'min', skBuy: 'buy', skNoMin: 'no minimum set', skSaveIn: 'Save received', skSaveCount: 'Save recount', skSaved: 'Stock updated ✅', skHintIn: 'How many you bought — added to stock.', skHintCount: 'How many there really are — replaces stock.', skHintMin: 'Minimum and “keep” — in “Received” → “Minimum”', skMinTab: 'Minimum', skKeep: 'keep', skHintMinSet: 'Minimum — when it is time to restock. Keep — how many to restock up to (empty = minimum × 2).', skSaveMin: 'Save minimums', skOpenSheet: 'Open the stock sheet', skNoOrders: 'No new orders 👌', skAccept: '👍 Accept', skPacked: '📦 Packed', skFrom: 'from', orderTitle: 'Supplies order', orderTo: n => `Order goes to: ${n}`, orderNote: 'Comment (T-shirt size, urgent, etc.)', orderSend: n => `Send order · ${n} pcs`, orderSent: n => `Order sent to ${n} ✅`, orderPick: 'Pick items', orderRecent: 'My orders', orderDone: 'packed', orderNew: 'waiting', stNew: 'Sent', stAcc: 'Accepted', stPack: 'Packed', stGot: 'Received', stCancel: 'Cancelled', orderGot: '✅ Received', orderCancel: 'Cancel', orderTrack: 'My orders', orderNewBtn: '➕ New order', orderWait: n => `Waiting for ${n} to accept`, orderReady: 'Packed — ready for pickup', pdfSent: 'The PDF will arrive in the bot chat 📄', pdfAll: 'PDF',
+    tabAdd: 'Expense', tabGive: 'Hand over', tabList: 'Expenses', tabPay: 'Pay', tabConfirm: 'Confirm', tabHand: 'On hand',
+    date: 'Date', today: 'Today', yesterday: 'Yesterday', wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    what: 'What', client: 'Client', clientPh: 'Or type the client name', pair: 'From → to', from: 'From (client)', to: 'To (client)',
+    manual: 'Other', minutes: 'Minutes on the road (whole trip)', amount: 'Amount, $',
+    cashType: 'Cash or check', whatBought: 'What did you buy / what is it for', comment: 'Comment', commentPh: 'Optional', photo: 'Receipt photo',
+    addPhoto: '📷 Add photo', changePhoto: 'Replace', save: 'Save', saving: 'Saving…', saved: 'Saved ✅',
+    noClients: 'No cleanings found for this day — type the name.', est: (v, r) => `≈ $${v} travel pay (${r}), after office review`,
+    r1099: f => `first ${f} min unpaid`, rW2: 'from the first minute', justAdded: 'Just added',
+    mapShot: 'Map screenshot of the route (optional)', forMiles: 'mileage', byMaps: 'maps',
+    clTime: 'Time', clPay: 'Cleaning', clTravel: 'Travel', clMiles: 'Mileage', clTips: 'Tips', clReview: 'Review', clLead: 'Team lead', clMentor: 'Mentor', clTrainee: 'With a trainee', traineeNoName: 'name not added yet', trainee: 'trainee', perH: '/h', mi: 'mi',
+    cleanings: 'Cleanings', noCleanings: 'No cleanings in this period yet', hoursShort: 'h', cleanPay: 'Cleaning pay', travelW: 'travel', tipsW: 'tips', periodSummary: 'Period summary',
+    extraBtn: '➕ Not in the list — add', extraTitle: 'Cash or check that is not in the list', recvFrom: 'Received from', clientWord: 'Client',
+    giveToX: 'Handed to', keepIt: 'Still with me', handDate: 'Handed over on', recvDate: 'Received on', saveGive: 'Save',
+    savedKept: 'Saved ✅', viewCards: 'Cards', viewTable: 'Table', mySheet: '📄 My Google sheet',
+    thDate: 'Date', thWhat: 'What', thWho: 'Client', thSum: 'Amount', thSt: 'Status',
+    tabReview: 'Expenses', tabIssues: 'Questions', tabStatements: 'Statements', tabMoney: 'Money', wrong: 'Something is wrong', wrongPay: '⚠️ Something is wrong with pay', issTitle: 'What is wrong?', issTopic: 'Topic', issText: 'Describe what is wrong and what it should be', issPhoto: '📷 Add photo/screenshot', issSend: 'Send to the office', issSent: 'Sent to the office — the reply will come in Telegram ✅', issMine: 'My questions', issNone: 'No open questions 👌', issDone: 'Resolved', issReply: '💬 Reply', issFixed: '✅ Fixed', issOk: '❌ It is correct', issAnswerPh: 'Reply to the cleaner', issOkPh: 'Why it is correct — explanation', issSendAns: 'Send', issSt: { open: 'Sent', work: 'In progress', fixed: 'Fixed', ok: 'Correct' }, issFrom: 'About', stmHint: 'The PDF will arrive in the bot chat — you can forward it', stmDl: '📄 Download', stmDlAll: n => `📄 Download all (${n})`, stmSentAll: n => `PDFs sent: ${n}`, asBtn: '👁 View as cleaner', asOn: n => `👁 Viewing: ${n}`, asExit: '✖ Exit', toPay: 'To pay', reviewEmpty: 'All expenses reviewed 👌', approveWho: (n, k) => `✅ Approve all for ${n} (${k})`, waitN: n => `Waiting for review: ${n}`,
+    tabFeed: 'Feed', tabPayAll: 'Payroll', tabTransfers: 'Handovers',
+    all: 'All', approve: '✅ Approve', reject: '❌ Reject', rejectDo: 'Reject', reason: 'Reason (optional, the cleaner will see it)',
+    approveAll: n => `✅ Approve all shown (${n})`, approveAllQ: n => `Approve ${n} entries?`, allReviewed: 'All reviewed 👌',
+    unsynced: 'Not in the office sheet yet — arrive in the morning:', koala: 'Cleanings that day', found: 'cleaning found',
+    approved: 'Approved ✅', rejectedOk: 'Rejected', today2: 'Today', periodW: 'Period', feedEmpty: 'Nothing yet',
+    earned: 'Earned', ded: 'Deducted', pay: 'To be paid', total: 'Total', cleaner: 'Cleaner', openPay: 'Tap a name to open her pay',
+    monthsRu: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    autoPair: 'Two cleanings that day — clients picked automatically.',
+    seaT: '🏙 Seattle', seaD: 'Trip to, from or within Seattle — all minutes at the Seattle rate',
+    onHand: 'On hand', nothingOnHand: 'Nothing on hand 👌', pick: 'Tick what you are handing over', giveTo: 'To', giveDate: 'When',
+    give: s => `Hand over ${s}`, given: to => `Done. Waiting for ${to} to confirm.`, notLinked: to => `${to} is not in the bot yet — the office will confirm.`,
+    waiting: 'Waiting for confirmation', incoming: 'Handed to you', got: 'Got it', notGot: "Didn't get it",
+    confirmed: 'Confirmed ✅', rejected: 'Marked as not received', cash: 'Cash', check: 'Check',
+    totals: 'Period totals', reimb: 'Parking, tolls, supplies', travelPay: 'Travel pay', cashGot: 'Cash received', checkGot: 'Checks received',
+    pendingN: 'Pending review', empty: 'No entries for this period', st: { ok: 'approved', no: 'rejected', wait: 'pending' },
+    delQ: 'Delete this entry?', deleted: 'Deleted', delGone: 'Already reviewed — not deleting',
+    month: 'Month', toPay: 'To be paid', ref: 'For reference', payNote: 'Numbers update once a day (in the morning).', noPay: 'Summary not available yet',
+    lateT: 'Late arrivals this month', late: (n, m) => `${n} time(s), ${m} min total`, noLate: 'No late arrivals 👍', payEmpty: 'No data for this period yet',
+    nothingPending: 'Nothing to confirm 👌', handNobody: 'nobody', min: 'min', err: 'Error', retry: 'Retry',
+    need: 'Fill in', photoBig: 'Photo failed to load', office: 'Office',
+  },
+};
+let T = TT[L];
+const ICON = { parking: '🅿️', toll: '🛣', supplies: '🧴', travel: '🚗', cash: '💰', other: '•' };
+const TICON = { cash: '💵', check: '🧾' };
+
+// ── helpers
+const $ = (sel, root) => (root || document).querySelector(sel);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => { const v = Math.round(Number(n || 0) * 100) / 100; return v.toFixed(2).replace(/\.00$/, ''); };
+const usd = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const short = iso => iso ? iso.slice(5).replace('-', '/') : '';
+const wday = iso => { const p = iso.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay(); };
+const isCheck = s => /чек|check/i.test(String(s));
+let AS = '';   // админ: чей экран смотрим
+function call(action, p) {
+  p = Object.assign({}, p || {}, AS ? { as: AS } : {});
+  if (!(window.google && google.script && google.script.run) && !STATIC_API) {
+    return Promise.reject(new Error(L === 'en' ? 'Open the app from the bot in Telegram (the “App” button).' : 'Открой приложение из бота в Telegram (кнопка «Приложение»).'));
+  }
+  if (window.google && google.script && google.script.run) {
+    return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(KEY, action, p || {}));
+  }
+  return fetch(STATIC_API, { method: 'POST', body: JSON.stringify({ api: action, p: p || {}, initData: TG ? TG.initData : '', k: KEY }) })
+    .then(r => r.text()).then(txt => {
+      let o; try { o = JSON.parse(txt); } catch (e) { throw new Error(L === 'en' ? 'The server did not answer properly. Please tell the office.' : 'Сервер ответил не данными. Админу: в Apps Script запустите checkSetup.'); }
+      if (o.err) throw new Error(o.err); return o.v;
+    });
+}
+let toastTimer;
+function toast(msg, err) {
+  const el = $('#toast'); el.textContent = msg; el.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.className = 'toast' + (err ? ' err' : ''); }, err ? 4000 : 2200);
+}
+const errMsg = e => (e && e.message ? e.message : String(e)).replace(/^Error:\s*/, '');
+function loading() { $('#view').innerHTML = '<div class="empty"><span class="spin"></span></div>'; }
+function failed(e, again) {
+  $('#view').innerHTML = `<div class="empty">${esc(T.err)}: ${esc(errMsg(e))}<br><br><button class="btn small ghost" id="again">${T.retry}</button></div>`;
+  $('#again').onclick = () => again();
+}
+function dateChips(days, cur, id) {
+  const lbl = (iso, i) => i === 0 ? T.today : i === 1 ? T.yesterday : T.wd[wday(iso)];
+  return `<div class="chips" id="${id}">` + days.map((iso, i) =>
+    `<button class="chip ${iso === cur ? 'on' : ''}" data-d="${iso}">${lbl(iso, i)} <small>${short(iso)}</small></button>`).join('') +
+    `</div><input type="date" id="${id}Pick" max="${days[0]}" value="${cur}" style="margin-top:8px">`;
+}
+function sumLine(items) {
+  const c = items.filter(i => i.type === 'cash').reduce((s, i) => s + i.amount, 0);
+  const k = items.filter(i => i.type === 'check').reduce((s, i) => s + i.amount, 0);
+  return [c ? `${TICON.cash} $${money(c)}` : '', k ? `${TICON.check} $${money(k)}` : ''].filter(Boolean).join(' + ');
+}
+const itemLine = it => `${TICON[it.type] || ''} ${short(it.date)} · ${it.type === 'check' ? T.check : T.cash} $${money(it.amount)}${it.client ? ' · ' + it.client : ''}`;
+
+// ── state
+let S = null;
+let tab = null;
+const form = { date: null, cat: null, client: '', from: '', to: '', manual: false, auto: false, minutes: '', seattle: false, amount: '', cashType: '', comment: '', photo: null };
+const added = [];
+const ISS_TOPICS = { ru: [['hours', 'Часы / время'], ['rate', 'Ставка'], ['travel', 'Доезд / мили'], ['tips', 'Чай'], ['review', 'Отзыв'], ['lead', 'Бригадир / наставник'], ['pay', 'Выплата'], ['expense', 'Трата'], ['other', 'Другое']],
+  en: [['hours', 'Hours / time'], ['rate', 'Rate'], ['travel', 'Travel / mileage'], ['tips', 'Tips'], ['review', 'Review'], ['lead', 'Team lead / mentor'], ['pay', 'Pay'], ['expense', 'Expense'], ['other', 'Other']] };
+const resetForm = () => Object.assign(form, { cat: null, client: '', from: '', to: '', manual: false, auto: false, minutes: '', seattle: false, amount: '', cashType: '', comment: '', photo: null });
+
+// ── navigation
+function tabs() {
+  const st = S.stockRole ? [['stock', '📦', T.tabStock]] : [];
+  if (S.owner && S.isAdmin) return [['review', '✅', T.tabReview], ['issues', '⚠️', T.tabIssues], ['statements', '📄', T.tabStatements], ['money', '💸', T.tabMoney]].concat(st);
+  return S.owner ? [['confirm', '📥', T.tabConfirm], ['hand', '👛', T.tabHand]].concat(S.restockRole ? [['restock', '🛍', T.tabRestock]] : [])
+    : [['list', '🧹', T.tabWork], ['pay', '💵', T.tabPay], ['add', '➕', T.tabIn], ['order', '🛒', T.tabOrder]].concat(st);
+}
+function renderNav() {
+  const badge = S.pending && S.pending.length ? `<span class="badge">${S.pending.length}</span>` : '';
+  $('#nav').innerHTML = tabs().map(([id, i, n]) =>
+    `<button data-t="${id}" class="${id === tab || (id === 'add' && tab === 'give') ? 'on' : ''}"><span class="i">${i}</span>${n}${(id === 'give' || id === 'confirm' || (id === 'add' && !S.owner)) ? badge : ''}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.t));
+}
+function go(t) {
+  tab = t; renderNav(); window.scrollTo(0, 0);
+  ({ add: viewAdd, give: viewGive, list: viewList, pay: viewPay, confirm: viewConfirm, hand: viewOwnerHand, review: viewReview, feed: viewFeed, payall: viewPayAll, order: viewOrder, stock: viewStock, issues: viewIssues, statements: viewStatements, money: viewMoney, restock: viewRestock })[t]();
+}
+
+// ═════ ➕ Добавить ═════
+function clientsFor(date) {
+  if (S.clients[date]) return Promise.resolve(S.clients[date]);
+  return call('clients', { date: date }).then(r => (S.clients[date] = r.clients));
+}
+const pairsOf = cl => { const p = []; for (let i = 0; i + 1 < cl.length; i++) p.push([cl[i], cl[i + 1]]); return p; };
+
+function inSeg(cur) {
+  if (S.owner) return '';
+  const n = S.pending && S.pending.length;
+  return `<div class="seg" id="inm"><button class="${cur === 'add' ? 'on' : ''}" data-v="add">➕ ${T.segExp}</button><button class="${cur === 'give' ? 'on' : ''}" data-v="give">💸 ${T.segGive}${n ? ' · ' + n : ''}</button></div>`;
+}
+function wireInSeg() { document.querySelectorAll('#inm button').forEach(b => b.onclick = () => go(b.dataset.v)); }
+function viewAdd() {
+  if (!form.date) form.date = S.today;
+  const v = $('#view');
+  const cat = S.cats.find(c => c.label === form.cat);
+  const code = cat ? cat.code : null;
+  let html = inSeg('add') + `<div class="card"><label class="f">${T.date}</label>${dateChips(S.days, form.date, 'dt')}`;
+  html += `<label class="f">${T.what}</label><div class="chips" id="cats">` +
+    S.cats.map(c => `<button class="chip ${c.label === form.cat ? 'on' : ''}" data-c="${esc(c.label)}">${ICON[c.code] || ''} ${esc(c.show || c.label)}</button>`).join('') + '</div></div>';
+  if (code) html += `<div class="card" id="fields"><div class="empty" style="padding:8px"><span class="spin"></span></div></div>`;
+  if (added.length) html += `<h2>${T.justAdded}</h2>` + added.slice(-5).reverse().map(a => `<div class="card">${esc(a)}</div>`).join('');
+  v.innerHTML = html;
+  wireInSeg();
+
+  const newDate = d => { form.date = d; form.client = form.from = form.to = ''; form.manual = form.auto = false; viewAdd(); };
+  v.querySelectorAll('#dt .chip').forEach(b => b.onclick = () => newDate(b.dataset.d));
+  $('#dtPick').onchange = e => { if (e.target.value && e.target.value <= S.today) newDate(e.target.value); };
+  v.querySelectorAll('#cats .chip').forEach(b => b.onclick = () => {
+    if (form.cat !== b.dataset.c) { form.cat = b.dataset.c; form.client = form.from = form.to = ''; form.manual = form.auto = false; }
+    viewAdd();
+  });
+  if (code) clientsFor(form.date).then(cl => renderFields(code, cl)).catch(() => renderFields(code, []));
+}
+
+function renderFields(code, clients) {
+  const box = $('#fields'); if (!box) return;
+  let h = '';
+  const amount = () => `<label class="f">${T.amount}</label><input type="text" inputmode="decimal" id="amount" value="${esc(form.amount)}" placeholder="0.00">`;
+  const clientField = () => {
+    let x = `<label class="f">${T.client}</label>`;
+    if (clients.length) x += `<div class="chips" id="cl">` + clients.map(c => `<button class="chip ${c === form.client ? 'on' : ''}" data-v="${esc(c)}">${esc(c)}</button>`).join('') + '</div>';
+    x += `<input type="text" id="client" placeholder="${clients.length ? T.clientPh : T.noClients}" value="${esc(clients.indexOf(form.client) >= 0 ? '' : form.client)}" style="margin-top:8px">`;
+    return x;
+  };
+  // «Откуда → куда»: пары соседних уборок дня; если пара одна — ставим сами
+  const pairField = () => {
+    const pairs = pairsOf(clients);
+    if (pairs.length === 1 && !form.manual && !form.from) { form.from = pairs[0][0]; form.to = pairs[0][1]; form.auto = true; }
+    const manual = form.manual || !pairs.length;
+    let x = `<label class="f">${T.pair}</label>`;
+    if (pairs.length) x += `<div class="chips" id="pairs">` + pairs.map((p, i) =>
+      `<button class="chip ${!form.manual && form.from === p[0] && form.to === p[1] ? 'on' : ''}" data-i="${i}">${esc(p[0])} → ${esc(p[1])}</button>`).join('') +
+      `<button class="chip ${form.manual ? 'on' : ''}" id="man">✏️ ${T.manual}</button></div>`;
+    if (form.auto && !form.manual) x += `<div class="hint">✨ ${T.autoPair}</div>`;
+    if (manual) x += `<div class="row2" style="margin-top:8px"><input type="text" id="from" list="cll" placeholder="${T.from}" value="${esc(form.from)}"><input type="text" id="to" list="cll" placeholder="${T.to}" value="${esc(form.to)}"></div>` +
+      `<datalist id="cll">${clients.map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
+    return x;
+  };
+  const comment = () => `<label class="f">${T.comment}</label><input type="text" id="comment" placeholder="${T.commentPh}" value="${esc(form.comment)}">`;
+  const photo = (lbl) => `<label class="f">${lbl || T.photo}</label><div class="photo">` +
+    (form.photo ? `<img src="data:image/jpeg;base64,${form.photo.data}"><button class="btn small ghost" id="ph">${T.changePhoto}</button><button class="del" id="phx">✕</button>`
+      : `<button class="btn small ghost" id="ph">${T.addPhoto}</button>`) + `<input type="file" id="phf" accept="image/*" class="hidden"></div>`;
+
+  if (code === 'parking') h = clientField() + amount() + comment() + photo();
+  else if (code === 'toll') h = pairField() + amount() + comment() + photo();
+  else if (code === 'supplies') h = amount() + `<label class="f">${T.whatBought}</label><input type="text" id="comment" value="${esc(form.comment)}">` + photo();
+  else if (code === 'cash') {
+    h = clientField() + amount() + `<label class="f">${T.cashType}</label><div class="chips" id="ct">` +
+      S.cashTypes.map(c => `<button class="chip ${c === form.cashType ? 'on' : ''}" data-v="${esc(c)}">${isCheck(c) ? TICON.check : TICON.cash} ${esc(c)}</button>`).join('') + '</div>' + comment() + photo();
+  } else if (code === 'travel') {
+    h = pairField() +
+      `<label class="f">${T.minutes}</label><input type="number" inputmode="numeric" id="minutes" value="${esc(form.minutes)}" min="1" max="600">`;
+    if (S.seattle) h += `<div class="toggle ${form.seattle ? 'on' : ''}" id="sea"><span class="sw"></span><span><b>${T.seaT}</b><small>${T.seaD}</small></span></div>`;
+    h += `<div class="note hidden" id="est"></div>` + comment() + photo(T.mapShot);
+  }
+  box.innerHTML = h + `<button class="btn" id="save">${T.save}</button>`;
+  wire(code, clients);
+}
+
+function wire(code, clients) {
+  const box = $('#fields');
+  const again = () => renderFields(code, clients);
+  box.querySelectorAll('#cl .chip').forEach(b => b.onclick = () => { form.client = b.dataset.v; $('#client').value = ''; box.querySelectorAll('#cl .chip').forEach(x => x.classList.toggle('on', x === b)); });
+  const cl = $('#client'); if (cl) cl.oninput = () => { form.client = cl.value; box.querySelectorAll('#cl .chip').forEach(x => x.classList.remove('on')); };
+  const pairs = pairsOf(clients);
+  box.querySelectorAll('#pairs .chip[data-i]').forEach(b => b.onclick = () => { const p = pairs[+b.dataset.i]; form.manual = form.auto = false; form.from = p[0]; form.to = p[1]; again(); });
+  const man = $('#man'); if (man) man.onclick = () => { form.manual = true; form.auto = false; form.from = form.to = ''; again(); };
+  box.querySelectorAll('#ct .chip').forEach(b => b.onclick = () => { form.cashType = b.dataset.v; box.querySelectorAll('#ct .chip').forEach(x => x.classList.toggle('on', x === b)); });
+  ['from', 'to', 'minutes', 'amount', 'comment'].forEach(id => { const el = $('#' + id); if (el) el.oninput = () => { form[id] = el.value; updEst(); }; });
+  const sea = $('#sea'); if (sea) sea.onclick = () => { form.seattle = !form.seattle; sea.classList.toggle('on', form.seattle); updEst(); };
+  const ph = $('#ph');
+  if (ph) {
+    ph.onclick = () => $('#phf').click();
+    const px = $('#phx'); if (px) px.onclick = () => { form.photo = null; again(); };
+    $('#phf').onchange = e => { const f = e.target.files[0]; if (f) shrink(f).then(p => { form.photo = p; again(); }).catch(() => toast(T.photoBig, true)); };
+  }
+  $('#save').onclick = () => save(code);
+  updEst();
+}
+let routeKey = '', routeVal = null;
+function loadRoute() {
+  if (!S.miles || !S.miles.on || !form.from || !form.to) { routeVal = null; return; }
+  const k = form.date + '|' + form.from + '|' + form.to;
+  if (k === routeKey) return;
+  routeKey = k; routeVal = null;
+  call('route', { date: form.date, from: form.from, to: form.to }).then(r => { if (routeKey === k) { routeVal = r.route; updEst(); } }).catch(() => {});
+}
+function updEst() {
+  const el = $('#est'); if (!el || !S.rate) return;
+  loadRoute();
+  const m = parseInt(form.minutes, 10);
+  if (!(m > 0)) { el.classList.add('hidden'); return; }
+  let rate = S.rate.rate; const y27 = form.date >= '2027-01-01';
+  if (form.seattle && S.rate.seattle) rate = y27 ? 22.14 : S.rate.seattle;
+  else if (y27 && rate === 17.13) rate = 17.73;
+  el.textContent = T.est(money(Math.max(m - S.rate.free, 0) * rate / 60), S.rate.free ? T.r1099(S.rate.free) : T.rW2) +
+    (routeVal ? `\n🗺 ~${routeVal.miles} mi${routeVal.pay ? ' = +$' + money(routeVal.pay) + ' ' + T.forMiles : ''} · ${T.byMaps} ~${routeVal.minTraffic || routeVal.min} ${T.min}` : '');
+  el.style.whiteSpace = 'pre-line';
+  el.classList.remove('hidden');
+}
+// Сжимаем фото на телефоне до ~1600px — быстрее отправка
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res({ data: c.toDataURL('image/jpeg', 0.82).split(',')[1], mime: 'image/jpeg' });
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+function save(code) {
+  const miss = [];
+  const amt = parseFloat(String(form.amount).replace(',', '.'));
+  if (code === 'travel' || code === 'toll') { if (!form.from.trim()) miss.push(T.from); if (!form.to.trim()) miss.push(T.to); }
+  if (code === 'travel') { if (!(parseInt(form.minutes, 10) > 0)) miss.push(T.minutes); }
+  else if (!(amt > 0)) miss.push(T.amount);
+  if (code === 'cash' && !form.cashType) miss.push(T.cashType);
+  if (code === 'supplies' && !form.comment.trim()) miss.push(T.whatBought);
+  if (miss.length) return toast(`${T.need}: ${miss.join(', ')}`, true);
+  const btn = $('#save'); btn.disabled = true; btn.textContent = T.saving;
+  const p = { date: form.date, catLabel: form.cat, client: form.client, from: form.from, to: form.to, minutes: form.minutes,
+    seattle: S.seattle ? S.seattle[form.seattle ? 0 : 1] : '', amount: form.amount, cashType: form.cashType, comment: form.comment,
+    photo: form.photo };
+  call('add', p).then(() => {
+    const icon = code === 'cash' ? TICON[isCheck(form.cashType) ? 'check' : 'cash'] : ICON[code];
+    const what = code === 'travel' ? `${form.from} → ${form.to}, ${form.minutes} ${T.min}${form.seattle ? ' · 🏙' : ''}`
+      : `$${money(amt)}` + (code === 'toll' ? ` · ${form.from} → ${form.to}` : form.client ? ' · ' + form.client : '') + (form.cashType ? ' · ' + form.cashType : '');
+    const catObj = S.cats.find(c => c.label === form.cat);
+    added.push(`${icon} ${short(form.date)} · ${catObj ? (catObj.show || catObj.label) : form.cat} · ${what}`);
+    resetForm(); toast(T.saved); viewAdd();
+  }).catch(e => { toast(errMsg(e), true); btn.disabled = false; btn.textContent = T.save; });
+}
+
+// ═════ 💸 Передать ═════
+const give = { sel: [], to: null, date: null };
+function viewGive() {
+  loading();
+  call('hand').then(d => {
+    S.pending = d.incoming; renderNav();
+    if (!give.date) give.date = S.today;
+    if (!give.to || d.handTo.indexOf(give.to) < 0) give.to = d.handTo[0];
+    give.sel = give.sel.filter(r => d.onHand.some(i => i.row === r));
+    let h = inSeg('give') + incomingHtml(d.incoming);
+    h += extraHtml();
+    if (!d.onHand.length) h += `<div class="card empty">${T.nothingOnHand}</div>`;
+    else {
+      h += `<h2>${T.onHand}: ${esc(sumLine(d.onHand))}</h2><div class="card"><div class="hint" style="margin:0 0 4px">${T.pick}</div>` +
+        d.onHand.map(it => `<div class="sel ${give.sel.indexOf(it.row) >= 0 ? 'on' : ''}" data-r="${it.row}"><span class="box">✓</span><span>${esc(itemLine(it))}</span></div>`).join('') + '</div>';
+      h += `<div class="card"><label class="f">${T.giveTo}</label><div class="chips" id="to">` +
+        d.handTo.map(n => `<button class="chip ${n === give.to ? 'on' : ''}" data-v="${esc(n)}">${esc(n)}</button>`).join('') + '</div>' +
+        `<label class="f">${T.giveDate}</label>${dateChips(S.days.slice(0, 3), give.date, 'gd')}` +
+        `<button class="btn" id="go" ${give.sel.length ? '' : 'disabled'}>${esc(T.give(sumLine(d.onHand.filter(i => give.sel.indexOf(i.row) >= 0))))}</button></div>`;
+    }
+    if (d.pending.length) h += `<h2>${T.waiting}</h2><div class="card">` + d.pending.map(it => `<div class="meta">⏳ ${esc(itemLine(it))} → ${esc(it.handed)}</div>`).join('') + '</div>';
+    const v = $('#view'); v.innerHTML = h;
+    wireIncoming(viewGive);
+    wireInSeg();
+    wireExtra(d);
+    v.querySelectorAll('.sel').forEach(el => el.onclick = () => {
+      const r = +el.dataset.r, k = give.sel.indexOf(r); if (k >= 0) give.sel.splice(k, 1); else give.sel.push(r);
+      v.querySelectorAll('.sel').forEach(x => x.classList.toggle('on', give.sel.indexOf(+x.dataset.r) >= 0));
+      const b = $('#go'); b.disabled = !give.sel.length; b.textContent = T.give(sumLine(d.onHand.filter(i => give.sel.indexOf(i.row) >= 0)));
+    });
+    v.querySelectorAll('#to .chip').forEach(b => b.onclick = () => { give.to = b.dataset.v; v.querySelectorAll('#to .chip').forEach(x => x.classList.toggle('on', x === b)); });
+    v.querySelectorAll('#gd .chip').forEach(b => b.onclick = () => { give.date = b.dataset.d; v.querySelectorAll('#gd .chip').forEach(x => x.classList.toggle('on', x === b)); $('#gdPick').value = give.date; });
+    const pk = $('#gdPick'); if (pk) pk.onchange = e => { if (e.target.value && e.target.value <= S.today) give.date = e.target.value; };
+    const go_ = $('#go'); if (go_) go_.onclick = () => {
+      go_.disabled = true; go_.innerHTML = '<span class="spin"></span>';
+      call('give', { rows: give.sel, to: give.to, date: give.date }).then(r => {
+        toast(r.recipientLinked ? T.given(give.to) : T.notLinked(give.to)); give.sel = []; viewGive();
+      }).catch(e => { toast(errMsg(e), true); viewGive(); });
+    };
+  }).catch(e => failed(e, viewGive));
+}
+// «Нет в списке»: получила кэш/чек, а записи нет — записать и сразу отметить передачу
+const ex = { open: false, date: null, recv: '', client: '', amount: '', cashType: '', to: '', handDate: null };
+function extraHtml() {
+  if (!ex.open) return `<button class="btn ghost" id="exOpen" style="margin:0 0 10px">${T.extraBtn}</button>`;
+  if (!ex.date) ex.date = S.today;
+  if (!ex.handDate) ex.handDate = S.today;
+  if (!ex.recv) ex.recv = S.recvFrom[0];
+  const isClient = ex.recv === S.recvFrom[0];
+  const cl = S.clients[ex.date];
+  let h = `<div class="card" id="exCard"><b>${T.extraTitle}</b>`;
+  h += `<label class="f" style="margin-top:12px">${T.recvDate}</label>${dateChips(S.days, ex.date, 'exd')}`;
+  h += `<label class="f">${T.recvFrom}</label><div class="chips" id="exr">` + S.recvFrom.map((n, i) => `<button class="chip ${n === ex.recv ? 'on' : ''}" data-v="${esc(n)}">${i === 0 ? '👤 ' : ''}${esc(n)}</button>`).join('') + '</div>';
+  if (isClient) {
+    h += `<label class="f">${T.client}</label>`;
+    if (cl === undefined) h += '<div class="hint"><span class="spin"></span></div>';
+    else if (cl.length) h += `<div class="chips" id="excl">` + cl.map(c => `<button class="chip ${c === ex.client ? 'on' : ''}" data-v="${esc(c)}">${esc(c)}</button>`).join('') + '</div>';
+    h += `<input type="text" id="exClient" placeholder="${cl && cl.length ? T.clientPh : T.noClients}" value="${esc(cl && cl.indexOf(ex.client) >= 0 ? '' : ex.client)}" style="margin-top:8px">`;
+  }
+  h += `<label class="f">${T.amount}</label><input type="text" inputmode="decimal" id="exAmount" value="${esc(ex.amount)}" placeholder="0.00">`;
+  h += `<label class="f">${T.cashType}</label><div class="chips" id="exct">` + S.cashTypes.map(c => `<button class="chip ${c === ex.cashType ? 'on' : ''}" data-v="${esc(c)}">${isCheck(c) ? TICON.check : TICON.cash} ${esc(c)}</button>`).join('') + '</div>';
+  h += `<label class="f">${T.giveToX}</label><div class="chips" id="exto">` + S.handTo.concat(['']).map(n => `<button class="chip ${n === ex.to ? 'on' : ''}" data-v="${esc(n)}">${n ? esc(n) : T.keepIt}</button>`).join('') + '</div>';
+  if (ex.to) h += `<label class="f">${T.handDate}</label>${dateChips(S.days.slice(0, 3), ex.handDate, 'exh')}`;
+  h += `<div class="row2" style="margin-top:16px"><button class="btn ghost" id="exCancel" style="margin:0">${T.err === 'Error' ? 'Cancel' : 'Отмена'}</button><button class="btn" id="exSave" style="margin:0">${T.saveGive}</button></div></div>`;
+  if (isClient && cl === undefined) clientsFor(ex.date).then(() => viewGiveLocalExtra()).catch(() => { S.clients[ex.date] = []; viewGiveLocalExtra(); });
+  return h;
+}
+let lastHand = null;
+function viewGiveLocalExtra() { const c = $('#exCard'); if (!c) return; const tmp = document.createElement('div'); tmp.innerHTML = extraHtml(); c.replaceWith(tmp.firstChild); wireExtra(lastHand); }
+function wireExtra(d) {
+  lastHand = d;
+  const o = $('#exOpen'); if (o) o.onclick = () => { ex.open = true; const t = document.createElement('div'); t.innerHTML = extraHtml(); o.replaceWith(t.firstChild); wireExtra(d); };
+  const c = $('#exCard'); if (!c) return;
+  const re = () => viewGiveLocalExtra();
+  c.querySelectorAll('#exd .chip').forEach(b => b.onclick = () => { ex.date = b.dataset.d; ex.client = ''; re(); });
+  const dp = $('#exdPick'); if (dp) dp.onchange = e => { if (e.target.value && e.target.value <= S.today) { ex.date = e.target.value; ex.client = ''; re(); } };
+  c.querySelectorAll('#exr .chip').forEach(b => b.onclick = () => { ex.recv = b.dataset.v; ex.client = ''; re(); });
+  c.querySelectorAll('#excl .chip').forEach(b => b.onclick = () => { ex.client = b.dataset.v; re(); });
+  const ci = $('#exClient'); if (ci) ci.oninput = () => { ex.client = ci.value; c.querySelectorAll('#excl .chip').forEach(x => x.classList.remove('on')); };
+  const am = $('#exAmount'); am.oninput = () => { ex.amount = am.value; };
+  c.querySelectorAll('#exct .chip').forEach(b => b.onclick = () => { ex.cashType = b.dataset.v; re(); });
+  c.querySelectorAll('#exto .chip').forEach(b => b.onclick = () => { ex.to = b.dataset.v; re(); });
+  c.querySelectorAll('#exh .chip').forEach(b => b.onclick = () => { ex.handDate = b.dataset.d; re(); });
+  const hp = $('#exhPick'); if (hp) hp.onchange = e => { if (e.target.value && e.target.value <= S.today) ex.handDate = e.target.value; };
+  $('#exCancel').onclick = () => { Object.assign(ex, { open: false, date: null, recv: '', client: '', amount: '', cashType: '', to: '', handDate: null }); viewGive(); };
+  $('#exSave').onclick = () => {
+    const miss = [];
+    if (!(parseFloat(String(ex.amount).replace(',', '.')) > 0)) miss.push(T.amount);
+    if (!ex.cashType) miss.push(T.cashType);
+    if (miss.length) return toast(`${T.need}: ${miss.join(', ')}`, true);
+    const b = $('#exSave'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('addGive', { date: ex.date, recv: ex.recv, client: ex.recv === S.recvFrom[0] ? ex.client : '', amount: ex.amount, cashType: ex.cashType, to: ex.to, handDate: ex.handDate })
+      .then(r => {
+        toast(r.given ? (r.recipientLinked ? T.given(ex.to) : T.notLinked(ex.to)) : T.savedKept);
+        Object.assign(ex, { open: false, date: null, recv: '', client: '', amount: '', cashType: '', to: '', handDate: null });
+        viewGive();
+      }).catch(e => { toast(errMsg(e), true); b.disabled = false; b.textContent = T.saveGive; });
+  };
+}
+
+function incomingHtml(list) {
+  if (!list || !list.length) return '';
+  return `<h2>${S.owner ? T.waiting : T.incoming}</h2>` + list.map(tr =>
+    `<div class="card"><b>${esc(tr.from)} → ${esc(tr.to)}</b> <span class="meta">${short(tr.date)}</span>` +
+    tr.items.map(it => `<div class="meta">${esc(itemLine(it))}</div>`).join('') +
+    `<div style="margin:8px 0 10px"><b>= ${esc(sumLine(tr.items))}</b></div>` +
+    `<div class="row2"><button class="btn small ok" data-a="${esc(tr.id)}" data-y="1">✅ ${T.got}</button><button class="btn small bad" data-a="${esc(tr.id)}" data-y="0">❌ ${T.notGot}</button></div></div>`).join('');
+}
+function wireIncoming(after) {
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const yes = b.dataset.y === '1';
+    b.parentNode.querySelectorAll('button').forEach(x => x.disabled = true);
+    call('answer', { id: b.dataset.a, yes: yes }).then(r => { toast(r.result === 'ok' ? (yes ? T.confirmed : T.rejected) : r.status || '—'); after(); })
+      .catch(e => { toast(errMsg(e), true); after(); });
+  });
+}
+
+// ═════ 📋 Траты ═════
+let listOffset = 0, listMode = 'cards', listView = 'clean';
+function listTop(label) {
+  const n = !S.owner && S.pending && S.pending.length;
+  return (n ? `<button class="card pendb" id="pendB">${T.pendBanner(n)} ›</button>` : '') + `<div class="per"><button id="pv">‹</button><b>${esc(label)}</b><button id="nx" ${listOffset >= 0 ? 'disabled' : ''}>›</button></div>` +
+    `<div class="seg" id="lv"><button class="${listView === 'clean' ? 'on' : ''}" data-v="clean">🧹 ${T.cleanings}</button><button class="${listView === 'exp' ? 'on' : ''}" data-v="exp">🧾 ${T.tabList}</button></div>`;
+}
+function wireListTop(again) {
+  const pb = $('#pendB'); if (pb) pb.onclick = () => go('give');
+  document.querySelectorAll('#lv button').forEach(b => b.onclick = () => { listView = b.dataset.v; viewList(); });
+  $('#pv').onclick = () => { listOffset--; again(); };
+  $('#nx').onclick = () => { if (listOffset < 0) { listOffset++; again(); } };
+}
+// 🧹 Уборки за период — как расчётный лист
+function viewCleanings() {
+  loading();
+  call('statement', { offset: listOffset }).then(d => {
+    let h = listTop(d.label);
+    if (!d.rows.length) h += `<div class="card empty">${T.noCleanings}</div>`;
+    else {
+      const tt = d.totals;
+      h += `<div class="hero"><div class="lbl">${T.cleanings}: ${tt.count} · ${Math.round(tt.hours * 10) / 10} ${T.hoursShort}</div><div class="big">${usd(tt.total)}</div>` +
+        `<div class="sub2">${T.cleanPay} ${usd(tt.pay)}${tt.travel + (tt.miles || 0) ? ' · ' + T.travelW + ' ' + usd(tt.travel + (tt.miles || 0)) : ''}${tt.tips ? ' · ' + T.tipsW + ' ' + usd(tt.tips) : ''}</div></div>`;
+      let last = '';
+      d.rows.slice().reverse().forEach(x => {
+        if (x.date !== last) { h += `<h2>${short(x.date)} · ${T.wd[wday(x.date)]}</h2>`; last = x.date; }
+        const ln = (icon, label, note, v) => `<div class="ln"><span>${icon} ${label}${note ? ` <small>${note}</small>` : ''}</span><span class="v">${v ? '$' + money(v) : '–'}</span></div>`;
+        const hrs = Math.round(x.hours * 100) / 100;
+        h += `<div class="card cl"><div class="clh"><div><div class="name">${esc(x.client)}${x.lead ? ' <span class="badge">👑 ' + T.clLead + '</span>' : ''}${x.mentor ? ' <span class="badge">🎓 ' + T.clMentor + '</span>' : (x.trainees && x.trainees.length) || x.traineeFlag ? ' <span class="badge">🎓 ' + T.clTrainee + '</span>' : ''}</div>${x.address ? `<div class="addr">📍 ${esc(x.address)}</div>` : ''}</div><div class="tot">$${money(x.total)}</div></div>` +
+          `<div class="time"><span>🕗 ${x.start || x.end ? esc(x.start || '?') + ' – ' + esc(x.end || '…') : T.clTime}</span><b>${hrs} ${T.hoursShort} <span class="chev">▾</span></b></div><div class="det hidden">` +
+          ln('🧹', T.clPay, `${hrs} ${T.hoursShort} × $${money(x.rate)}${T.perH}`, x.pay) +
+          (x.travel ? ln('🚗', T.clTravel, x.travelMin ? `${x.travelMin} ${T.min}` : '', x.travel) : '') +
+          (x.milesPay ? ln('🛣', T.clMiles, x.miles ? `${x.miles} ${T.mi}` : '', x.milesPay) : '') +
+          (x.tips ? ln('💵', T.clTips, '', x.tips) : '') +
+          (x.review || x.reviewType ? ln('⭐', T.clReview, esc(x.reviewType || ''), x.review) : '') +
+          (x.lead ? ln('👑', T.clLead, '', x.lead) : '') +
+          (x.trainees && x.trainees.length ? `<div class="ln"><span>🎓 ${x.mentor ? T.clMentor : T.clTrainee} <small>${T.trainee}: ${esc(x.trainees.join(', '))}</small></span><span class="v">✓</span></div>` : x.traineeFlag ? `<div class="ln"><span>🎓 ${T.clTrainee} <small>${T.traineeNoName}</small></span><span class="v">✓</span></div>` : '') +
+          `<button class="isb" data-iss="hours" data-ctx="${esc(short(x.date) + ' ' + x.client + ' · ' + hrs + ' ' + T.hoursShort + ' · $' + money(x.total))}">⚠️ ${T.wrong}</button></div></div>`;
+      });
+    }
+    if (d.summary && d.summary.length) {
+      h += `<h2>${T.periodSummary}</h2><div class="card">` + d.summary.map(x => `<div class="pl ${x.kind === 'total' || x.kind === 'pay' ? 'total' : ''} ${x.value < 0 ? 'neg' : ''}"><span>${esc(x.label)}</span><span class="v">${esc(x.text)}</span></div>`).join('') + '</div>';
+    }
+    $('#view').innerHTML = h;
+    document.querySelectorAll('.card.cl').forEach(c => c.onclick = e => { if (e.target.closest('[data-iss]')) return; c.querySelector('.det').classList.toggle('hidden'); c.classList.toggle('open'); });
+    wireListTop(viewCleanings);
+  }).catch(e => failed(e, viewCleanings));
+}
+function viewList() {
+  if (listView === 'clean') return viewCleanings();
+  loading();
+  call('list', { offset: listOffset }).then(d => {
+    let h = listTop(d.label);
+    h += `<div class="seg" id="lm"><button class="${listMode === 'cards' ? 'on' : ''}" data-m="cards">${T.viewCards}</button><button class="${listMode === 'table' ? 'on' : ''}" data-m="table">${T.viewTable}</button></div>`;
+    if (!d.items.length) h += `<div class="card empty">${T.empty}</div>`;
+    if (listMode === 'table' && d.items.length) {
+      h += `<div class="tblwrap"><table class="t"><tr><th>${T.thDate}</th><th>${T.thWhat}</th><th>${T.thWho}</th><th class="n">${T.thSum}</th><th>${T.thSt}</th></tr>` +
+        d.items.map(it => {
+          const icon = it.code === 'cash' ? TICON[isCheck(it.cashType) ? 'check' : 'cash'] : (ICON[it.code] || '');
+          const who = (it.code === 'travel' || it.code === 'toll') ? `${it.client || '?'} → ${it.to || '?'}` : it.client;
+          const sum = it.code === 'travel' ? `${it.minutes} ${T.min}${it.travelPay ? ' · $' + money(it.travelPay) : ''}` : '$' + money(it.amount);
+          return `<tr><td>${short(it.date)}</td><td>${icon} ${esc(it.code === 'cash' ? it.cashType : it.cat)}</td><td>${esc(who)}</td><td class="n">${esc(sum)}</td><td><span class="pill ${it.status}">${T.st[it.status]}</span></td></tr>`;
+        }).join('') + '</table></div>';
+    }
+    if (listMode === 'cards') d.items.forEach(it => {
+      let line, amt = '', icon = ICON[it.code] || '•';
+      if (it.code === 'travel') { line = `${esc(it.client || '?')} → ${esc(it.to || '?')} · ${it.minutes} ${T.min}`; amt = it.travelPay ? '$' + money(it.travelPay) : ''; }
+      else if (it.code === 'cash') {
+        icon = TICON[isCheck(it.cashType) ? 'check' : 'cash'];
+        line = `${esc(it.cashType)}${it.client ? ' · ' + esc(it.client) : ''}${it.handed ? ' → ' + esc(it.handed) : ''}${it.conf ? ' ' + esc(it.conf.split(' ')[0]) : ''}`;
+        amt = '$' + money(it.amount);
+      } else if (it.code === 'toll') { line = `${esc(it.cat)}${it.client ? ' · ' + esc(it.client) : ''}${it.to ? ' → ' + esc(it.to) : ''}`; amt = '$' + money(it.amount); }
+      else { line = `${esc(it.cat)}${it.client ? ' · ' + esc(it.client) : ''}`; amt = '$' + money(it.amount); }
+      h += `<div class="card item"><div class="ico">${icon}</div><div class="body">
+        <div class="top"><span>${line}</span><span class="amt">${amt}</span></div>
+        <div class="top meta"><span>${short(it.date)}${it.comment ? ' · ' + esc(it.comment) : ''}${it.photo ? ` · <a href="${esc(it.photo)}" target="_blank">📷</a>` : ''}</span>
+        <span><span class="pill ${it.status}">${T.st[it.status]}</span>${it.deletable ? ` <button class="del" data-row="${it.row}" data-sig="${esc(it.sig)}">🗑</button>` : ''} <button class="isb sm" title="${T.wrong}" data-iss="expense" data-ctx="${esc(short(it.date) + ' · ' + (it.cat || '') + (it.amount ? ' $' + money(it.amount) : ''))}">⚠️</button></span></div>
+        ${it.office ? `<div class="office">💬 ${T.office}: ${esc(it.office)}</div>` : ''}</div></div>`;
+    });
+    if (d.items.length) {
+      const t = d.totals;
+      h += `<h2>${T.totals}</h2><div class="card">` +
+        `<div class="tot"><span>${T.reimb}</span><b>$${money(t.reimb)}</b></div><div class="tot"><span>${T.travelPay}</span><b>$${money(t.travel)}</b></div>` +
+        (t.cash ? `<div class="tot"><span>${TICON.cash} ${T.cashGot}</span><b>$${money(t.cash)}</b></div>` : '') +
+        (t.check ? `<div class="tot"><span>${TICON.check} ${T.checkGot}</span><b>$${money(t.check)}</b></div>` : '') +
+        (t.pending ? `<div class="tot"><span>${T.pendingN}</span><b>${t.pending}</b></div>` : '') + '</div>';
+    }
+    if (S.sheetUrl) h += `<a class="linkbtn" href="${esc(S.sheetUrl)}" target="_blank" id="sheetLink">${T.mySheet}</a>`;
+    const v = $('#view'); v.innerHTML = h;
+    v.querySelectorAll('#lm button').forEach(b => b.onclick = () => { listMode = b.dataset.m; viewList(); });
+    const sl = $('#sheetLink'); if (sl && TG && TG.openLink) sl.onclick = e => { e.preventDefault(); TG.openLink(S.sheetUrl); };
+    wireListTop(viewList);
+    v.querySelectorAll('.del[data-row]').forEach(b => b.onclick = () => {
+      if (!confirm(T.delQ)) return;
+      call('del', { row: +b.dataset.row, sig: b.dataset.sig }).then(r => { toast(r.ok ? T.deleted : T.delGone, !r.ok); viewList(); }).catch(e => toast(errMsg(e), true));
+    });
+  }).catch(e => failed(e, viewList));
+}
+
+// ═════ 💵 Выплата ═════
+let PAY = null; const paySel = { m: null, half: null };
+function viewPay() {
+  if (PAY) return renderPay();
+  loading();
+  call('pay').then(d => {
+    if (!d.pay || !d.pay.months.length) { $('#view').innerHTML = `<div class="card empty">${T.noPay}</div>`; return; }
+    PAY = d.pay; paySel.m = d.def.m; paySel.half = d.def.half;
+    renderPay();
+  }).catch(e => failed(e, viewPay));
+}
+function renderPay() {
+  const P = PAY, month = P.months[paySel.m];
+  const mc = P.cols.map((c, i) => ({ c: c, i: i })).filter(x => x.c.month === month);
+  const pick = paySel.half ? mc.filter(x => x.c.half === paySel.half) : mc;
+  const val = r => pick.reduce((s, x) => s + r.vals[x.i], 0);
+  const payRow = P.rows.find(r => r.kind === 'pay');
+  const totRow = P.rows.find(r => r.kind === 'total');
+  const fmt = (k, n) => k === 'count' ? String(Math.round(n)) : k === 'hours' ? String(Math.round(n * 10) / 10) : usd(n);
+
+  let h = `<div class="chips scroll" id="months">` + P.months.map((m, i) => `<button class="chip ${i === paySel.m ? 'on' : ''}" data-m="${i}">${esc(m)}</button>`).join('') + '</div>';
+  h += `<div class="seg" id="halves">` + mc.map(x => `<button class="${paySel.half === x.c.half ? 'on' : ''}" data-h="${x.c.half}">${esc(x.c.label)}</button>`).join('') +
+    `<button class="${!paySel.half ? 'on' : ''}" data-h="0">${T.month}</button></div>`;
+  const per = paySel.half ? (pick[0] ? pick[0].c.label : '') : T.month.toLowerCase();
+  h += `<div class="hero"><div class="lbl">${T.toPay} · ${esc(month)}, ${esc(per)}</div><div class="big">${usd(payRow ? val(payRow) : 0)}</div>` +
+    (totRow ? `<div class="sub2">${esc(totRow.label)}: ${usd(val(totRow))}</div>` : '') + '</div>';
+
+  // строки по разделам; нулевые прячем
+  let body = '', sect = null, buf = '', ref = [];
+  const flush = () => { if (buf) body += (sect ? `<h2>${esc(sect)}</h2>` : '') + `<div class="card">${buf}</div>`; buf = ''; };
+  let inRef = false;
+  P.rows.forEach(r => {
+    if (r.kind === 'section') { flush(); sect = r.label; inRef = /Справочно|For reference/.test(r.label); return; }
+    const n = val(r);
+    if (inRef) { if (n && (r.kind === 'count' || r.kind === 'hours')) ref.push([r.label, fmt(r.kind, n)]); return; }
+    if (!n || r.kind === 'pay') return;
+    buf += `<div class="pl ${r.kind === 'total' ? 'total' : ''} ${n < 0 ? 'neg' : ''}"><span>${esc(r.label)}</span><span class="v">${fmt(r.kind, n)}</span></div>`;
+  });
+  flush();
+  if (!body) body = `<div class="card empty">${T.payEmpty}</div>`;
+  h += body;
+  if (ref.length) h += `<details class="fold"><summary>${T.ref}</summary><div class="card stat">` + ref.slice(0, 6).map(x => `<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('') + '</div></details>';
+
+  // опоздания за месяц
+  const late = P.late[month];
+  h += `<details class="fold"><summary>${T.lateT}${late && late.count ? ' · ' + late.count : ''}</summary><div class="card late ${late && late.count ? '' : 'good'}">` +
+    (late && late.count ? `<b>⏰ ${T.late(late.count, late.minutes)}</b>` +
+      late.items.map(x => `<div class="pl"><span>${short(x.date)} · ${esc(x.client)}<br><small class="meta">${esc(x.plan)} → ${esc(x.fact)}</small></span><span class="v">+${x.min} ${T.min}</span></div>`).join('')
+      : T.noLate) + '</div></details>';
+  h += `<button class="btn ghost" data-iss="pay" data-ctx="${esc(month + (pick[0] && paySel.half ? ', ' + pick[0].c.label : ''))}" style="margin-top:12px">${T.wrongPay}</button><div id="myIss"></div>`;
+  h += `<div class="hint" style="text-align:center">${T.payNote}</div>`;
+  $('#view').innerHTML = h;
+  loadMyIssues();
+  document.querySelectorAll('#months .chip').forEach(b => b.onclick = () => { paySel.m = +b.dataset.m; renderPay(); });
+  document.querySelectorAll('#halves button').forEach(b => b.onclick = () => { paySel.half = +b.dataset.h; renderPay(); });
+  const on = $('#months .chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+// ═════ Jeny ═════
+function viewConfirm() {
+  loading();
+  call('ownerHand').then(d => {
+    S.pending = d.pending; renderNav();
+    $('#view').innerHTML = d.pending.length ? incomingHtml(d.pending) : `<div class="card empty">${T.nothingPending}</div>`;
+    wireIncoming(viewConfirm);
+  }).catch(e => failed(e, viewConfirm));
+}
+function viewOwnerHand() {
+  loading();
+  call('ownerHand').then(d => {
+    S.pending = d.pending; renderNav();
+    let h = '';
+    d.people.forEach(p => {
+      h += `<div class="card"><div class="top"><b>${esc(p.name)}</b><b>${p.error ? '⚠️' : esc(sumLine(p.onHand || [])) || '—'}</b></div>`;
+      (p.onHand || []).forEach(it => { h += `<div class="meta">${esc(itemLine(it))}</div>`; });
+      (p.pending || []).forEach(it => { h += `<div class="meta">⏳ ${esc(itemLine(it))} → ${esc(it.handed)}</div>`; });
+      h += '</div>';
+    });
+    $('#view').innerHTML = h || `<div class="card empty">${T.handNobody}</div>`;
+  }).catch(e => failed(e, viewOwnerHand));
+}
+
+// ═════ Админ: ✅ Проверка ═════
+const rv = { cat: 'all', who: 'all', items: null, unsynced: {} };
+function itemText(it) {
+  const sum = it.amount ? '$' + money(it.amount) : '';
+  if (it.code === 'travel') return `${it.client || '?'} → ${it.place || '?'} · ${it.minutes} ${T.min}${it.seattle === 'Да' ? ' · 🏙' : ''}${it.pay ? ' = ' + it.pay : ''}`;
+
+  if (it.code === 'toll') return `${sum}${it.client ? ' · ' + it.client : ''}${it.place ? ' → ' + it.place : ''}`;
+  if (it.code === 'cash') return `${it.kind} ${sum}${it.client ? ' · ' + it.client : ''} · ${it.from || '?'}${it.to ? ' → ' + it.to : ''}`;
+  return `${sum}${it.client ? ' · ' + it.client : ''}`;
+}
+function viewReview() {
+  loading();
+  call('review').then(d => { rv.items = d.items; rv.unsynced = d.unsynced || {}; renderReview(); }).catch(e => failed(e, viewReview));
+}
+function renderReview() {
+  const items = rv.items || [];
+  const cats = {}, who = {};
+  items.forEach(i => { cats[i.code] = cats[i.code] || { n: 0, label: i.cat }; cats[i.code].n++; who[i.cleaner] = (who[i.cleaner] || 0) + 1; });
+  if (rv.cat !== 'all' && !cats[rv.cat]) rv.cat = 'all';
+  if (rv.who !== 'all' && !who[rv.who]) rv.who = 'all';
+  const shown = items.filter(i => (rv.cat === 'all' || i.code === rv.cat) && (rv.who === 'all' || i.cleaner === rv.who));
+  let h = '';
+  const un = Object.keys(rv.unsynced);
+  if (un.length) h += `<div class="note" style="margin:0 0 10px">⏳ ${T.unsynced} ${un.map(k => `${esc(k)} ${rv.unsynced[k]}`).join(', ')}</div>`;
+  if (!items.length) { $('#view').innerHTML = h + `<div class="card empty">${T.reviewEmpty}</div>`; return; }
+  h += `<div class="hero"><div class="lbl">${T.waitN(items.length)}</div><div class="sub2">${Object.keys(who).map(w => esc(w) + ' ' + who[w]).join(' · ')}</div></div>`;
+  let lastWho = '';
+  shown.slice().sort((x, y) => x.cleaner < y.cleaner ? -1 : x.cleaner > y.cleaner ? 1 : 0).forEach(it => {
+    if (it.cleaner !== lastWho) {
+      lastWho = it.cleaner;
+      h += `<h2>${esc(it.cleaner)} · ${who[it.cleaner]}</h2>` + (who[it.cleaner] > 1 ? `<button class="btn ghost small" data-allw="${esc(it.cleaner)}" style="margin:0 0 10px;width:100%">${T.approveWho(it.cleaner, who[it.cleaner])}</button>` : '');
+    }
+    const icon = it.code === 'cash' ? TICON[isCheck(it.kind) ? 'check' : 'cash'] : (ICON[it.code] || '•');
+    h += `<div class="card" data-row="${it.row}"><div class="item"><div class="ico">${icon}</div><div class="body">
+      <div class="top"><b>${esc(it.cleaner)}</b><span class="meta">${short(it.date)} · ${esc(it.cat)}</span></div>
+      <div>${esc(itemText(it))}</div>
+      ${it.miles ? `<div class="meta">🗺 ${it.miles} mi${it.milesPay ? ' (+$' + money(it.milesPay) + ')' : ''}${it.mapMin ? ` · ${T.byMaps} ~${it.mapMin} ${T.min}` : ''}${it.mapMin && it.minutes > it.mapMin * 1.5 && it.minutes - it.mapMin >= 15 ? ` <b style="color:var(--wait)">⚠️ ${it.minutes} vs ~${it.mapMin}</b>` : ''}</div>` : ''}
+      ${it.comment ? `<div class="meta">💬 ${esc(it.comment)}</div>` : ''}
+      ${it.photo ? `<div class="meta"><a href="${esc(it.photo)}" target="_blank" class="ph">📷 фото</a></div>` : ''}
+      ${it.koala ? `<div class="meta">${T.koala}: ${esc(it.koala)}${it.found ? ` · ${T.found}: ${esc(it.found)}` : ''}</div>` : ''}
+      </div></div>
+      <div class="row2" style="margin-top:10px"><button class="btn small ok" data-ok="${it.row}">${T.approve}</button><button class="btn small bad" data-no="${it.row}">${T.reject}</button></div>
+      <div class="hidden rj" style="margin-top:10px"><input type="text" placeholder="${T.reason}"><button class="btn small bad" data-nogo="${it.row}" style="margin-top:8px;width:100%">${T.rejectDo}</button></div></div>`;
+  });
+  const v = $('#view'); v.innerHTML = h;
+  v.querySelectorAll('#rvc .chip').forEach(b => b.onclick = () => { rv.cat = b.dataset.v; renderReview(); });
+  v.querySelectorAll('#rvw .chip').forEach(b => b.onclick = () => { rv.who = b.dataset.v; renderReview(); });
+  v.querySelectorAll('a.ph').forEach(a => { if (TG && TG.openLink) a.onclick = e => { e.preventDefault(); TG.openLink(a.href); }; });
+  const byRow = r => items.find(i => i.row === +r);
+  const decide = (list, ok, note, btn) => {
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>'; }
+    call('decide', { items: list.map(i => ({ row: i.row, sig: i.sig })), ok: ok, note: note || '' }).then(r => {
+      const rows = list.map(i => i.row);
+      rv.items = rv.items.filter(i => rows.indexOf(i.row) < 0);
+      toast(ok ? T.approved + (list.length > 1 ? ` · ${r.done}` : '') : T.rejectedOk);
+      renderReview();
+    }).catch(e => { toast(errMsg(e), true); viewReview(); });
+  };
+  v.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => decide([byRow(b.dataset.ok)], true, '', b));
+  v.querySelectorAll('[data-no]').forEach(b => b.onclick = () => { const box = b.closest('.card').querySelector('.rj'); box.classList.toggle('hidden'); const i = box.querySelector('input'); if (i) i.focus(); });
+  v.querySelectorAll('[data-nogo]').forEach(b => b.onclick = () => decide([byRow(b.dataset.nogo)], false, b.closest('.rj').querySelector('input').value, b));
+  v.querySelectorAll('[data-allw]').forEach(b => b.onclick = () => { const list = shown.filter(i => i.cleaner === b.dataset.allw); if (confirm(T.approveAllQ(list.length))) decide(list, true, '', b); });
+}
+
+// ═════ Админ: 📰 Лента ═════
+const fd = { offset: 0, who: 'all', today: true };
+function viewFeed() {
+  loading();
+  call('feed', { offset: fd.offset }).then(d => {
+    const todayIso = S.today;
+    let items = d.items;
+    if (fd.today && fd.offset === 0) items = items.filter(i => i.date === todayIso);
+    const who = {};
+    items.forEach(i => { who[i.cleaner] = (who[i.cleaner] || 0) + 1; });
+    if (fd.who !== 'all' && !who[fd.who]) fd.who = 'all';
+    const shown = items.filter(i => fd.who === 'all' || i.cleaner === fd.who);
+    let h = `<div class="seg" id="fdm"><button class="${fd.today ? 'on' : ''}" data-v="1">${T.today2}</button><button class="${!fd.today ? 'on' : ''}" data-v="0">${T.periodW}</button></div>`;
+    if (!fd.today) h += `<div class="per"><button id="fpv">‹</button><b>${esc(d.label)}</b><button id="fnx" ${fd.offset >= 0 ? 'disabled' : ''}>›</button></div>`;
+    h += `<div class="chips scroll" id="fdw"><button class="chip ${fd.who === 'all' ? 'on' : ''}" data-v="all">👥 ${T.all} <small>${items.length}</small></button>` +
+      Object.keys(who).map(w => `<button class="chip ${fd.who === w ? 'on' : ''}" data-v="${esc(w)}">${esc(w)} <small>${who[w]}</small></button>`).join('') + '</div><div style="height:10px"></div>';
+    if (!shown.length) h += `<div class="card empty">${T.feedEmpty}</div>`;
+    let lastDate = '';
+    shown.forEach(it => {
+      if (!fd.today && it.date !== lastDate) { h += `<h2>${short(it.date)}</h2>`; lastDate = it.date; }
+      let line, amt = '', icon = ICON[it.code] || '•';
+      if (it.code === 'travel') { line = `${esc(it.client || '?')} → ${esc(it.to || '?')} · ${it.minutes} ${T.min}`; amt = it.travelPay ? '$' + money(it.travelPay) : ''; }
+      else if (it.code === 'cash') { icon = TICON[isCheck(it.cashType) ? 'check' : 'cash']; line = `${esc(it.cashType)}${it.client ? ' · ' + esc(it.client) : ''}${it.handed ? ' → ' + esc(it.handed) : ''}`; amt = '$' + money(it.amount); }
+      else { line = `${esc(it.cat)}${it.client ? ' · ' + esc(it.client) : ''}${it.code === 'toll' && it.to ? ' → ' + esc(it.to) : ''}`; amt = '$' + money(it.amount); }
+      h += `<div class="card item"><div class="ico">${icon}</div><div class="body"><div class="top"><span><b>${esc(it.cleaner)}</b> · ${line}</span><span class="amt">${amt}</span></div>
+        <div class="top meta"><span>${short(it.date)}${it.comment ? ' · ' + esc(it.comment) : ''}</span><span class="pill ${it.status}">${T.st[it.status]}</span></div></div></div>`;
+    });
+    const v = $('#view'); v.innerHTML = h;
+    v.querySelectorAll('#fdm button').forEach(b => b.onclick = () => { fd.today = b.dataset.v === '1'; if (fd.today) fd.offset = 0; viewFeed(); });
+    v.querySelectorAll('#fdw .chip').forEach(b => b.onclick = () => { fd.who = b.dataset.v; viewFeed(); });
+    const pv = $('#fpv'); if (pv) pv.onclick = () => { fd.offset--; viewFeed(); };
+    const nx = $('#fnx'); if (nx) nx.onclick = () => { if (fd.offset < 0) { fd.offset++; viewFeed(); } };
+  }).catch(e => failed(e, viewFeed));
+}
+
+// ═════ 🛒 Заказ материалов ═════
+let SUP = null; const order = { q: {}, note: '' };
+function viewOrder() {
+  if (SUP) renderOrder(); else loading();   // показываем сразу, статусы обновляем каждый раз
+  call('supplies').then(d => { SUP = d; renderOrder(); }).catch(e => failed(e, viewOrder));
+}
+function orderCard(r) {
+  const steps = [['new', T.stNew], ['accepted', T.stAcc], ['packed', T.stPack], ['got', T.stGot]];
+  const idx = steps.findIndex(s => s[0] === r.st);
+  const trk = r.st === 'cancel' ? `<div class="meta" style="margin:8px 0">✖️ ${T.stCancel}</div>`
+    : `<div class="trk">${steps.map((s, i) => `<div class="${i <= idx ? 'on' : ''}"><i></i>${s[1]}</div>`).join('')}</div>`;
+  const hint = r.st === 'new' ? T.orderWait(r.to) : r.st === 'packed' ? T.orderReady : '';
+  const btns = (r.st === 'new' ? `<button class="btn small ghost" data-oid="${esc(r.id)}" data-ost="c">${T.orderCancel}</button>` : '') +
+    (r.st !== 'got' && r.st !== 'cancel' ? `<button class="btn small ${r.st === 'packed' ? 'ok' : 'ghost'}" data-oid="${esc(r.id)}" data-ost="g">${T.orderGot}</button>` : '');
+  return `<div class="card ord"><div class="top meta"><span>🛒 ${esc(r.when)}</span><span>${esc(r.to)}</span></div>${trk}` +
+    `<div class="its">${r.items.map(i => `${esc(i.name)}${i.qty ? ` — <b>${i.qty}</b>` : ''}`).join('<br>')}</div>` +
+    (r.note ? `<div class="meta" style="margin-top:4px">💬 ${esc(r.note)}</div>` : '') +
+    (hint ? `<div class="hint">${esc(hint)}</div>` : '') + (btns ? `<div class="row2" style="margin-top:10px">${btns}</div>` : '') + '</div>';
+}
+function orderCount() { return Object.keys(order.q).reduce((s, k) => s + (order.q[k] || 0), 0); }
+function renderOrder() {
+  let h = '';
+  const active = (SUP.recent || []).filter(r => r.st !== 'got' && r.st !== 'cancel'), past = (SUP.recent || []).filter(r => r.st === 'got' || r.st === 'cancel');
+  if (SUP.recent && SUP.recent.length) {
+    h += `<h2>${T.orderTrack}</h2>` + active.concat(past.slice(0, 3)).map(orderCard).join('');
+  }
+  h += `<h2>${T.orderNewBtn.replace('➕ ', '')}</h2><div class="hint" style="margin:0 2px 6px">${esc(T.orderTo(SUP.to))}</div>`;
+  SUP.groups.forEach(g => {
+    h += `<h2>${esc(g.title)}</h2><div class="card">` + g.items.map(it => {
+      const q = order.q[it.id] || 0;
+      return `<div class="oi ${q ? 'on' : ''}"><span class="nm">${esc(it.name)}</span><span class="stp"><button data-m="${it.id}">−</button><span class="q ${q ? '' : 'z'}" id="q${it.id}">${q}</span><button data-p="${it.id}">+</button></span></div>`;
+    }).join('') + '</div>';
+  });
+  h += `<div class="card"><label class="f" style="margin-top:0">${T.orderNote}</label><textarea id="onote" rows="2">${esc(order.note)}</textarea></div>`;
+  const n = orderCount();
+  h += `<div class="osend" ${n || order.note.trim() ? '' : 'style="display:none"'}><button class="btn" id="osend" ${n || order.note.trim() ? '' : 'disabled'}>${n ? T.orderSend(n) : T.orderPick}</button></div>`;
+  const v = $('#view'); v.innerHTML = h;
+  v.querySelectorAll('[data-ost]').forEach(b => b.onclick = () => {
+    b.disabled = true;
+    call('orderStep', { id: b.dataset.oid, act: b.dataset.ost }).then(() => { SUP = null; viewOrder(); }).catch(e => { b.disabled = false; toast(errMsg(e), true); });
+  });
+  const upd = id => {
+    const q = order.q[id] || 0, el = $('#q' + id);
+    el.textContent = q; el.classList.toggle('z', !q); el.closest('.oi').classList.toggle('on', !!q);
+    const c = orderCount(), b = $('#osend');
+    b.disabled = !(c || order.note.trim()); b.textContent = c ? T.orderSend(c) : T.orderPick; b.parentNode.style.display = b.disabled ? 'none' : '';
+  };
+  v.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const id = b.dataset.p; order.q[id] = Math.min(99, (order.q[id] || 0) + 1); upd(id); });
+  v.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const id = b.dataset.m; order.q[id] = Math.max(0, (order.q[id] || 0) - 1); if (!order.q[id]) delete order.q[id]; upd(id); });
+  $('#onote').oninput = e => { order.note = e.target.value; const b = $('#osend'); b.disabled = !(orderCount() || order.note.trim()); b.parentNode.style.display = b.disabled ? 'none' : ''; };
+  $('#osend').onclick = () => {
+    const b = $('#osend'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('order', { items: Object.keys(order.q).map(id => ({ id: +id, qty: order.q[id] })), note: order.note }).then(r => {
+      toast(T.orderSent(r.to)); order.q = {}; order.note = ''; SUP = null; viewOrder();
+    }).catch(e => { toast(errMsg(e), true); renderOrder(); });
+  };
+}
+
+// ═════ 📦 Склад (Диана / админы) ═════
+let SK = null; const sk = { view: 'orders', inq: {} };
+function viewStock() {
+  if (SK) renderStock(); else loading();
+  call('stock').then(d => { SK = d; renderStock(); }).catch(e => { if (!SK) failed(e, viewStock); });
+}
+function renderStock() {
+  const pend = SK.orders.filter(o => o.st === 'new' || o.st === 'accepted').length;
+  let h = `<div class="seg" id="skv"><button class="${sk.view === 'orders' ? 'on' : ''}" data-v="orders">🛒 ${T.skOrders}${pend ? ' · ' + pend : ''}</button><button class="${sk.view === 'stock' ? 'on' : ''}" data-v="stock">📦 ${T.skStock}${SK.low ? ' · ⚠️' + SK.low : ''}</button><button class="${sk.view === 'in' || sk.view === 'count' || sk.view === 'min' ? 'on' : ''}" data-v="in">➕ ${T.skIn}</button><button class="${sk.view === 'buy' ? 'on' : ''}" data-v="buy">🛍 ${T.tabRestock}</button></div>`;
+  if (sk.view === 'buy') { $('#view').innerHTML = h + '<div id="rsBox"><div class="empty"><span class="spin"></span></div></div>'; wireStockSeg(); return renderRestockKeeper(); }
+  if (sk.view === 'orders') {
+    if (!SK.orders.length) h += `<div class="card empty">${T.skNoOrders}</div>`;
+    const steps = [['new', T.stNew], ['accepted', T.stAcc], ['packed', T.stPack], ['got', T.stGot]];
+    SK.orders.forEach(o => {
+      const idx = steps.findIndex(s => s[0] === o.st);
+      h += `<div class="card ord"><div class="top"><b>${esc(o.who)}</b><span class="meta">${esc(o.when)}</span></div>` +
+        `<div class="trk">${steps.map((s, i) => `<div class="${i <= idx ? 'on' : ''}"><i></i>${s[1]}</div>`).join('')}</div>` +
+        `<div class="its">${o.items.map(i => `${esc(i.name)}${i.qty ? ` — <b>${i.qty}</b>` : ''}`).join('<br>')}</div>` +
+        (o.note ? `<div class="meta" style="margin-top:4px">💬 ${esc(o.note)}</div>` : '') +
+        (o.st === 'new' || o.st === 'accepted' ? `<div class="row2" style="margin-top:10px">${o.st === 'new' ? `<button class="btn small ghost" data-oid="${esc(o.id)}" data-ost="a">${T.skAccept}</button>` : '<span></span>'}<button class="btn small ok" data-oid="${esc(o.id)}" data-ost="p">${T.skPacked}</button></div>` : '') + '</div>';
+    });
+  } else if (sk.view === 'stock') {
+    const low = [];
+    SK.groups.forEach(g => g.items.forEach(x => { if (x.low) low.push(x); }));
+    h += low.length ? `<div class="card lowbox"><b>${T.skLow(low.length)}</b><div class="its" style="margin-top:6px">${low.map(x => `${esc(x.name)} — ${T.skBuy} <b>${x.buy}</b>`).join('<br>')}</div><button class="btn small ghost" id="skAlert" style="margin-top:10px">${T.skSendList}</button></div>`
+      : `<div class="card empty" style="padding:14px">${T.skAllOk}</div>`;
+    SK.groups.forEach(g => {
+      h += `<h2>${esc(g.title)}</h2><div class="card">` + g.items.map(x => `<div class="sk ${x.low ? 'low' : ''}"><span class="nm">${esc(x.name)}<small>${x.min !== null ? T.skMin + ' ' + x.min + (x.low ? ' · ' + T.skBuy + ' ' + x.buy : '') : T.skNoMin}</small></span><span class="num">${x.stock === null ? '—' : x.stock}</span></div>`).join('') + '</div>';
+    });
+    h += `<div class="hint" style="text-align:center">${T.skHintMin}. <a href="${esc(SK.sheetUrl)}" target="_blank">${T.skOpenSheet}</a></div>`;
+  } else {
+    const mode = sk.view;
+    h += `<div class="seg" id="skm"><button class="${mode === 'in' ? 'on' : ''}" data-m="in">➕ ${T.skIn}</button><button class="${mode === 'count' ? 'on' : ''}" data-m="count">🔢 ${T.skCount}</button><button class="${mode === 'min' ? 'on' : ''}" data-m="min">⚠️ ${T.skMinTab}</button></div>`;
+    h += `<div class="hint" style="margin:0 2px 8px">${mode === 'in' ? T.skHintIn : mode === 'count' ? T.skHintCount : T.skHintMinSet}</div>`;
+    if (mode === 'min') SK.groups.forEach(g => {
+      h += `<h2>${esc(g.title)}</h2><div class="card">` + g.items.map(x => {
+        const q = sk.inq[x.id] || {};
+        return `<div class="sk"><span class="nm">${esc(x.name)}<small>${T.skStock}: ${x.stock === null ? '—' : x.stock}</small></span><span style="display:flex;gap:6px;flex:none">` +
+          `<input type="number" inputmode="numeric" min="0" data-mn="${x.id}" placeholder="${T.skMin}" value="${q.min !== undefined ? q.min : (x.min !== null ? x.min : '')}">` +
+          `<input type="number" inputmode="numeric" min="0" data-kp="${x.id}" placeholder="${T.skKeep}" value="${q.keep !== undefined ? q.keep : (x.keep !== null ? x.keep : '')}"></span></div>`;
+      }).join('') + '</div>';
+    });
+    else SK.groups.forEach(g => {
+      h += `<h2>${esc(g.title)}</h2><div class="card">` + g.items.map(x => `<div class="sk ${x.low ? 'low' : ''}"><span class="nm">${esc(x.name)}<small>${T.skStock}: ${x.stock === null ? '—' : x.stock}</small></span><input type="number" inputmode="numeric" min="0" data-sk="${x.id}" placeholder="${mode === 'count' && x.stock !== null ? x.stock : '0'}" value="${sk.inq[x.id] !== undefined ? sk.inq[x.id] : ''}"></div>`).join('') + '</div>';
+    });
+    h += `<div class="osend"><button class="btn" id="skSave">${mode === 'in' ? T.skSaveIn : mode === 'count' ? T.skSaveCount : T.skSaveMin}</button></div>`;
+  }
+  const v = $('#view'); v.innerHTML = h;
+  wireStockSeg();
+  v.querySelectorAll('#skm button').forEach(b => b.onclick = () => { sk.view = b.dataset.m; sk.inq = {}; renderStock(); });
+  v.querySelectorAll('[data-sk]').forEach(i => i.oninput = () => { if (i.value === '') delete sk.inq[i.dataset.sk]; else sk.inq[i.dataset.sk] = i.value; });
+  v.querySelectorAll('[data-mn],[data-kp]').forEach(i => i.oninput = () => { const id = i.dataset.mn || i.dataset.kp; sk.inq[id] = sk.inq[id] || {}; sk.inq[id][i.dataset.mn ? 'min' : 'keep'] = i.value; });
+  v.querySelectorAll('[data-ost]').forEach(b => b.onclick = () => {
+    b.disabled = true;
+    call('orderStep', { id: b.dataset.oid, act: b.dataset.ost }).then(() => viewStock()).catch(e => { b.disabled = false; toast(errMsg(e), true); });
+  });
+  const al = $('#skAlert'); if (al) al.onclick = () => { al.disabled = true; call('stockAlert').then(() => toast(T.skSent)).catch(e => toast(errMsg(e), true)); };
+  const sv = $('#skSave'); if (sv) sv.onclick = () => {
+    const items = Object.keys(sk.inq).map(id => sk.view === 'min' ? Object.assign({ id: +id }, sk.inq[id]) : ({ id: +id, qty: +sk.inq[id] }));
+    if (!items.length) return;
+    sv.disabled = true; sv.innerHTML = '<span class="spin"></span>';
+    call('stockSet', { mode: sk.view, items: items }).then(() => { toast(T.skSaved); sk.inq = {}; sk.view = 'stock'; viewStock(); })
+      .catch(e => { toast(errMsg(e), true); renderStock(); });
+  };
+}
+
+// ═════ ⚠️ Вопрос «что-то не так» (клинерша) ═════
+const issForm = { topic: 'other', ctx: '', text: '', photo: null };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-iss]'); if (b) { e.preventDefault(); openIssue(b.dataset.iss, b.dataset.ctx || ''); } });
+function openIssue(topic, ctx) {
+  Object.assign(issForm, { topic: topic || 'other', ctx: ctx || '', text: '', photo: null });
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'issOv';
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  drawIssue();
+}
+function drawIssue() {
+  const ov = $('#issOv'); if (!ov) return;
+  const tops = ISS_TOPICS[T.err === 'Error' ? 'en' : 'ru'];
+  ov.innerHTML = `<div class="sheet"><h3>⚠️ ${T.issTitle}</h3>${issForm.ctx ? `<div class="meta">${esc(T.issFrom)}: ${esc(issForm.ctx)}</div>` : ''}
+    <label class="f">${T.issTopic}</label><div class="chips">${tops.map(([k, n]) => `<button class="chip ${k === issForm.topic ? 'on' : ''}" data-tp="${k}">${esc(n)}</button>`).join('')}</div>
+    <label class="f">${T.issText}</label><textarea id="issT" rows="3">${esc(issForm.text)}</textarea>
+    <div style="margin-top:10px">${issForm.photo ? `<img src="data:image/jpeg;base64,${issForm.photo.data}" style="max-width:120px;border-radius:10px"> <button class="del" id="issPx">✕</button>` : `<button class="btn small ghost" id="issP">${T.issPhoto}</button>`}<input type="file" id="issPf" accept="image/*" class="hidden"></div>
+    <div class="row2" style="margin-top:16px"><button class="btn ghost" id="issC" style="margin:0">${T.err === 'Error' ? 'Cancel' : 'Отмена'}</button><button class="btn" id="issGo" style="margin:0" ${issForm.text.trim() ? '' : 'disabled'}>${T.issSend}</button></div></div>`;
+  ov.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { issForm.topic = b.dataset.tp; drawIssue(); });
+  const ta = $('#issT'); ta.oninput = () => { issForm.text = ta.value; $('#issGo').disabled = !ta.value.trim(); };
+  const pb = $('#issP'); if (pb) pb.onclick = () => $('#issPf').click();
+  const px = $('#issPx'); if (px) px.onclick = () => { issForm.photo = null; drawIssue(); };
+  $('#issPf').onchange = e => { const f = e.target.files[0]; if (f) shrink(f).then(p => { issForm.photo = p; drawIssue(); }).catch(() => toast(T.photoBig, true)); };
+  $('#issC').onclick = () => ov.remove();
+  $('#issGo').onclick = () => {
+    const b = $('#issGo'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('issue', { topic: issForm.topic, ctx: issForm.ctx, text: issForm.text, photo: issForm.photo }).then(() => { ov.remove(); toast(T.issSent); loadMyIssues(); })
+      .catch(e => { toast(errMsg(e), true); b.disabled = false; b.textContent = T.issSend; });
+  };
+}
+function loadMyIssues() {
+  const box = $('#myIss'); if (!box) return;
+  call('myIssues').then(d => {
+    if (!d.items.length || !$('#myIss')) return;
+    $('#myIss').innerHTML = `<h2>${T.issMine}</h2>` + d.items.map(x => `<div class="card iss"><div class="top meta"><span>${esc(x.when)} · ${esc(x.topic)}</span><span class="pill ${x.stage === 'fixed' || x.stage === 'ok' ? 'ok' : 'wait'}">${esc(T.issSt[x.stage])}</span></div>` +
+      (x.ctx ? `<div class="meta">${esc(x.ctx)}</div>` : '') + `<div class="q">${esc(x.text)}</div>` + (x.answer ? `<div class="ans">💬 ${esc(x.answer)}${x.by ? ' — ' + esc(x.by) : ''}</div>` : '') + '</div>').join('');
+  }).catch(() => {});
+}
+
+// ═════ Админ: ⚠️ Вопросы ═════
+function viewIssues() {
+  loading();
+  call('issues').then(d => {
+    const card = (x, open) => `<div class="card iss"><div class="top"><b>${esc(x.who)}</b><span class="meta">${esc(x.when)}</span></div>
+      <div class="top meta" style="margin-top:2px"><span>${esc(x.topic)}${x.ctx ? ' · ' + esc(x.ctx) : ''}</span><span class="pill ${open ? 'wait' : 'ok'}">${esc(T.issSt[x.stage])}</span></div>
+      <div class="q">${esc(x.text)}</div>${x.photo ? `<a class="meta ph" href="${esc(x.photo)}" target="_blank">📷 фото</a>` : ''}
+      ${x.answer ? `<div class="ans">💬 ${esc(x.answer)}${x.by ? ' — ' + esc(x.by) : ''}</div>` : ''}
+      ${open ? `<div class="row2" style="margin-top:10px;grid-template-columns:1fr 1fr 1fr"><button class="btn small ghost" data-ia="reply" data-id="${esc(x.id)}">${T.issReply}</button><button class="btn small ok" data-ia="fixed" data-id="${esc(x.id)}">${T.issFixed}</button><button class="btn small bad" data-ia="ok" data-id="${esc(x.id)}">${T.issOk}</button></div>
+      <div class="hidden ibox" style="margin-top:10px"><textarea rows="2"></textarea><button class="btn small" style="margin-top:8px;width:100%">${T.issSendAns}</button></div>` : ''}</div>`;
+    let h = d.open.length ? d.open.map(x => card(x, true)).join('') : `<div class="card empty">${T.issNone}</div>`;
+    if (d.done.length) h += `<h2>${T.issDone}</h2>` + d.done.map(x => card(x, false)).join('');
+    const v = $('#view'); v.innerHTML = h;
+    v.querySelectorAll('a.ph').forEach(a => { if (TG && TG.openLink) a.onclick = e => { e.preventDefault(); TG.openLink(a.href); }; });
+    const act = (id, kind, text, btn) => {
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+      call('issueAct', { id: id, act: kind, text: text || '' }).then(() => { toast('✅'); viewIssues(); }).catch(e => { toast(errMsg(e), true); btn.disabled = false; });
+    };
+    v.querySelectorAll('[data-ia]').forEach(b => b.onclick = () => {
+      const kind = b.dataset.ia, box = b.closest('.card').querySelector('.ibox');
+      if (kind === 'fixed') return act(b.dataset.id, 'fixed', '', b);
+      box.classList.remove('hidden');
+      const ta = box.querySelector('textarea'); ta.placeholder = kind === 'ok' ? T.issOkPh : T.issAnswerPh; ta.focus();
+      box.querySelector('button').onclick = e => { if (!ta.value.trim()) return ta.focus(); act(b.dataset.id, kind, ta.value, e.target); };
+    });
+  }).catch(e => failed(e, viewIssues));
+}
+
+// ═════ Админ: 📄 Расчётки ═════
+function viewStatements() {
+  if (PA) return renderStatements();
+  loading();
+  call('payAll').then(d => { PA = d.people; renderStatements(); }).catch(e => failed(e, viewStatements));
+}
+function renderStatements() {
+  const yms = [];
+  PA.forEach(p => p.cols.forEach(c => { if (c.ym && yms.indexOf(c.ym) < 0) yms.push(c.ym); }));
+  yms.sort();
+  if (!yms.length) { $('#view').innerHTML = `<div class="card empty">${T.noPay}</div>`; return; }
+  if (!pa.ym || yms.indexOf(pa.ym) < 0) { const cur = S.today.slice(0, 7); pa.ym = yms.indexOf(cur) >= 0 ? cur : yms[yms.length - 1]; pa.half = Number(S.today.slice(8)) <= 15 ? 1 : 2; }
+  const mName = ym => T.monthsRu[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4);
+  let label2 = '';
+  const rows = PA.map(p => {
+    const cs = p.cols.filter(c => c.ym === pa.ym && (!pa.half || c.half === pa.half));
+    if (pa.half && cs[0]) label2 = cs[0].label;
+    return { name: p.name, p: cs.reduce((s, c) => s + c.pay, 0) };
+  });
+  let h = `<div class="chips scroll" id="pam">` + yms.map(y => `<button class="chip ${y === pa.ym ? 'on' : ''}" data-v="${y}">${mName(y)}</button>`).join('') + '</div>';
+  h += `<div class="seg" id="pah"><button class="${pa.half === 1 ? 'on' : ''}" data-h="1">1–15</button><button class="${pa.half === 2 ? 'on' : ''}" data-h="2">16–${label2 && pa.half === 2 ? label2.split('–')[1] : '…'}</button><button class="${!pa.half ? 'on' : ''}" data-h="0">${T.month}</button></div>`;
+  h += `<div class="card">` + rows.map(r => `<div class="sk"><span class="nm"><b>${esc(r.name)}</b><small>${T.toPay}: ${usd(r.p)}</small></span><button class="btn small ghost" data-pdf="${esc(r.name)}" style="flex:none">${T.stmDl}</button></div>`).join('') + '</div>';
+  h += `<button class="btn" id="pdfAll">${T.stmDlAll(rows.length)}</button><div class="hint" style="text-align:center">${T.stmHint}</div>`;
+  const v = $('#view'); v.innerHTML = h;
+  v.querySelectorAll('#pam .chip').forEach(b => b.onclick = () => { pa.ym = b.dataset.v; renderStatements(); });
+  v.querySelectorAll('#pah button').forEach(b => b.onclick = () => { pa.half = +b.dataset.h; renderStatements(); });
+  v.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => {
+    b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('statementPdf', { name: b.dataset.pdf, ym: pa.ym, half: pa.half }).then(() => { b.textContent = '✅'; toast(T.pdfSent); })
+      .catch(e => { b.disabled = false; b.textContent = T.stmDl; toast(errMsg(e), true); });
+  });
+  $('#pdfAll').onclick = () => {
+    const b = $('#pdfAll'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('statementPdfAll', { ym: pa.ym, half: pa.half }).then(r => { b.textContent = '✅ ' + T.stmSentAll(r.sent.length); toast(T.pdfSent); })
+      .catch(e => { b.disabled = false; b.textContent = T.stmDlAll(rows.length); toast(errMsg(e), true); });
+  };
+  const on = $('#pam .chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+// ═════ Админ: 💸 Деньги (подтвердить + у кого на руках) ═════
+function viewMoney() {
+  loading();
+  call('ownerHand').then(d => {
+    S.pending = d.pending; renderNav();
+    let h = `<h2>📥 ${T.tabTransfers}</h2>` + (d.pending.length ? incomingHtml(d.pending) : `<div class="card empty">${T.nothingPending}</div>`);
+    h += `<h2>👛 ${T.tabHand}</h2>`;
+    let any = '';
+    d.people.forEach(p => {
+      if (!(p.onHand || []).length && !(p.pending || []).length && !p.error) return;
+      any += `<div class="card"><div class="top"><b>${esc(p.name)}</b><b>${p.error ? '⚠️' : esc(sumLine(p.onHand || [])) || '—'}</b></div>`;
+      (p.onHand || []).forEach(it => { any += `<div class="meta">${esc(itemLine(it))}</div>`; });
+      (p.pending || []).forEach(it => { any += `<div class="meta">⏳ ${esc(itemLine(it))} → ${esc(it.handed)}</div>`; });
+      any += '</div>';
+    });
+    h += any || `<div class="card empty">${T.handNobody}</div>`;
+    $('#view').innerHTML = h;
+    wireIncoming(viewMoney);
+  }).catch(e => failed(e, viewMoney));
+}
+
+function wireStockSeg() { document.querySelectorAll('#skv button').forEach(b => b.onclick = () => { sk.view = b.dataset.v; sk.inq = {}; renderStock(); }); }
+
+// ═════ 🛍 Закупка для склада ═════
+const rsSteps = () => [['new', T.rsSt.new], ['accepted', T.rsSt.accepted], ['bought', T.rsSt.bought], ['got', T.rsSt.got]];
+function rsCard(o, btns) {
+  const st = rsSteps(), idx = st.findIndex(s => s[0] === o.st);
+  return `<div class="card ord"><div class="top"><b>🛍 ${esc(o.who)}</b><span class="meta">${esc(o.when)}</span></div>` +
+    (o.st === 'cancel' ? `<div class="meta" style="margin:8px 0">✖️ ${T.rsSt.cancel}</div>` : `<div class="trk">${st.map((s, i) => `<div class="${i <= idx ? 'on' : ''}"><i></i>${s[1]}</div>`).join('')}</div>`) +
+    `<div class="its">${o.items.map(i => `${esc(i.name)}${i.qty ? ` — <b>${i.qty}</b>` : ''}`).join('<br>')}</div>` +
+    (o.note ? `<div class="meta" style="margin-top:4px">💬 ${esc(o.note)}</div>` : '') + (btns || '') + '</div>';
+}
+function wireRs(after) {
+  document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => {
+    b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('restockStep', { id: b.dataset.rid, act: b.dataset.rs }).then(() => { toast('✅'); SK = null; after(); }).catch(e => { toast(errMsg(e), true); b.disabled = false; });
+  });
+  document.querySelectorAll('[data-ost]').forEach(b => b.onclick = () => {
+    b.disabled = true;
+    call('orderStep', { id: b.dataset.oid, act: b.dataset.ost }).then(() => { toast('✅'); after(); }).catch(e => { b.disabled = false; toast(errMsg(e), true); });
+  });
+}
+// Диана: новая закупка + мои закупки
+const rsq = {};
+function renderRestockKeeper() {
+  Promise.all([SK ? Promise.resolve(SK) : call('stock'), call('restock')]).then(([stk, d]) => {
+    SK = stk;
+    const box = $('#rsBox'); if (!box) return;
+    let h = '';
+    if (d.active.length) h += `<h2>${T.rsMine}</h2>` + d.active.map(o => rsCard(o,
+      `<div class="row2" style="margin-top:10px">${o.st === 'new' ? `<button class="btn small ghost" data-rid="${esc(o.id)}" data-rs="c">${T.rsCancel}</button>` : '<span></span>'}<button class="btn small ${o.st === 'bought' ? 'ok' : 'ghost'}" data-rid="${esc(o.id)}" data-rs="r">${T.rsGot}</button></div>` +
+      (o.st === 'bought' ? `<div class="hint">${T.rsGotHint}</div>` : ''))).join('');
+    const ordered = {}; d.active.forEach(o => o.items.forEach(i => { ordered[i.name] = (ordered[i.name] || 0) + i.qty; }));
+    const pre = x => x.low && !ordered[x.name] ? x.buy : '';
+    h += `<h2>${T.rsNew}</h2><div class="hint" style="margin:0 2px 8px">${T.rsHint} ${esc(T.rsBuyer(d.buyer))}</div>`;
+    SK.groups.forEach(g => {
+      h += `<h2>${esc(g.title)}</h2><div class="card">` + g.items.map(x => {
+        const q = rsq[x.id] !== undefined ? rsq[x.id] : pre(x);
+        return `<div class="sk ${x.low && !ordered[x.name] ? 'low' : ''}"><span class="nm">${esc(x.name)}<small>${T.skStock}: ${x.stock === null ? '—' : x.stock}${ordered[x.name] ? ' · ' + T.rsAlready(ordered[x.name]) : x.low ? ' · ' + T.skBuy + ' ' + x.buy : ''}</small></span><input type="number" inputmode="numeric" min="0" data-rq="${x.id}" placeholder="0" value="${q}"></div>`;
+      }).join('') + '</div>';
+    });
+    h += `<div class="card"><label class="f" style="margin-top:0">${T.rsNote}</label><textarea id="rsNote" rows="2"></textarea></div>`;
+    h += `<div class="osend"><button class="btn" id="rsSend"></button></div>`;
+    if (d.done.length) h += `<h2>${T.rsDone}</h2>` + d.done.map(o => rsCard(o, '')).join('');
+    box.innerHTML = h;
+    const picked = () => {
+      const out = [];
+      SK.groups.forEach(g => g.items.forEach(x => { const v = rsq[x.id] !== undefined ? rsq[x.id] : pre(x); if (+v > 0) out.push({ id: x.id, qty: +v }); }));
+      return out;
+    };
+    const upd = () => { const n = picked().length, b = $('#rsSend'); b.textContent = T.rsSend(n); b.disabled = !n; };
+    box.querySelectorAll('[data-rq]').forEach(i => i.oninput = () => { rsq[i.dataset.rq] = i.value; upd(); });
+    upd();
+    $('#rsSend').onclick = () => {
+      const b = $('#rsSend'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+      call('restockCreate', { items: picked(), note: $('#rsNote').value }).then(r => { toast(T.rsSent(r.to)); Object.keys(rsq).forEach(k => delete rsq[k]); renderRestockKeeper(); })
+        .catch(e => { toast(errMsg(e), true); upd(); });
+    };
+    wireRs(renderRestockKeeper);
+  }).catch(e => { const box = $('#rsBox'); if (box) box.innerHTML = `<div class="card empty">${esc(errMsg(e))}</div>`; });
+}
+// Женя: вкладка «Закупка»
+function viewRestock() {
+  loading();
+  call('restock').then(d => {
+    let h = '';
+    h += d.active.length ? d.active.map(o => rsCard(o, o.st === 'new' || o.st === 'accepted'
+      ? `<div class="row2" style="margin-top:10px">${o.st === 'new' ? `<button class="btn small ghost" data-rid="${esc(o.id)}" data-rs="a">${T.rsAccept}</button>` : '<span></span>'}<button class="btn small ok" data-rid="${esc(o.id)}" data-rs="b">${T.rsBought}</button></div>` : '')).join('')
+      : `<div class="card empty">${T.rsNone}</div>`;
+    if (d.personal.length) {
+      const steps = [['new', T.stNew], ['accepted', T.stAcc], ['packed', T.stPack], ['got', T.stGot]];
+      h += `<h2>${T.rsPersonal}</h2>` + d.personal.map(o => {
+        const idx = steps.findIndex(s => s[0] === o.st);
+        return `<div class="card ord"><div class="top"><b>🛒 ${esc(o.who)}</b><span class="meta">${esc(o.when)}</span></div><div class="trk">${steps.map((s, i) => `<div class="${i <= idx ? 'on' : ''}"><i></i>${s[1]}</div>`).join('')}</div>` +
+          `<div class="its">${o.items.map(i => `${esc(i.name)}${i.qty ? ` — <b>${i.qty}</b>` : ''}`).join('<br>')}</div>` + (o.note ? `<div class="meta">💬 ${esc(o.note)}</div>` : '') +
+          (o.st === 'new' || o.st === 'accepted' ? `<div class="row2" style="margin-top:10px">${o.st === 'new' ? `<button class="btn small ghost" data-oid="${esc(o.id)}" data-ost="a">${T.skAccept}</button>` : '<span></span>'}<button class="btn small ok" data-oid="${esc(o.id)}" data-ost="p">${T.skPacked}</button></div>` : '') + '</div>';
+      }).join('');
+    }
+    if (d.done.length) h += `<h2>${T.rsDone}</h2>` + d.done.map(o => rsCard(o, '')).join('');
+    $('#view').innerHTML = h;
+    wireRs(viewRestock);
+  }).catch(e => failed(e, viewRestock));
+}
+
+// ═════ Админ: 💵 Выплаты всем ═════
+let PA = null; const pa = { ym: null, half: null };
+function viewPayAll() {
+  if (PA) return renderPayAll();
+  loading();
+  call('payAll').then(d => { PA = d.people; renderPayAll(); }).catch(e => failed(e, viewPayAll));
+}
+function renderPayAll() {
+  const yms = [];
+  PA.forEach(p => p.cols.forEach(c => { if (c.ym && yms.indexOf(c.ym) < 0) yms.push(c.ym); }));
+  yms.sort();
+  if (!yms.length) { $('#view').innerHTML = `<div class="card empty">${T.noPay}</div>`; return; }
+  if (!pa.ym || yms.indexOf(pa.ym) < 0) {
+    const cur = S.today.slice(0, 7);
+    pa.ym = yms.indexOf(cur) >= 0 ? cur : yms[yms.length - 1];
+    pa.half = Number(S.today.slice(8)) <= 15 ? 1 : 2;
+  }
+  const mName = ym => T.monthsRu[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4);
+  let label2 = '';
+  const rows = PA.map(p => {
+    const cs = p.cols.filter(c => c.ym === pa.ym && (!pa.half || c.half === pa.half));
+    if (pa.half && cs[0]) label2 = cs[0].label;
+    return { name: p.name, e: cs.reduce((s, c) => s + c.earned, 0), d: cs.reduce((s, c) => s + c.ded, 0), p: cs.reduce((s, c) => s + c.pay, 0) };
+  });
+  const tot = rows.reduce((a, r) => ({ e: a.e + r.e, d: a.d + r.d, p: a.p + r.p }), { e: 0, d: 0, p: 0 });
+  let h = `<div class="chips scroll" id="pam">` + yms.map(y => `<button class="chip ${y === pa.ym ? 'on' : ''}" data-v="${y}">${mName(y)}</button>`).join('') + '</div>';
+  h += `<div class="seg" id="pah"><button class="${pa.half === 1 ? 'on' : ''}" data-h="1">1–15</button><button class="${pa.half === 2 ? 'on' : ''}" data-h="2">16–${label2 && pa.half === 2 ? label2.split('–')[1] : '…'}</button><button class="${!pa.half ? 'on' : ''}" data-h="0">${T.month}</button></div>`;
+  h += `<div class="hero"><div class="lbl">${T.pay} · ${mName(pa.ym)}${pa.half ? ', ' + esc(label2) : ''}</div><div class="big">${usd(tot.p)}</div><div class="sub2">${T.earned}: ${usd(tot.e)}${tot.d ? ' · ' + T.ded + ': ' + usd(tot.d) : ''}</div></div>`;
+  h += `<div class="tblwrap"><table class="t"><tr><th>${T.cleaner}</th><th class="n">${T.earned}</th><th class="n">${T.ded}</th><th class="n">${T.pay}</th></tr>` +
+    rows.map(r => `<tr><td><a href="#" data-p="${esc(r.name)}" style="color:var(--accent);text-decoration:none;font-weight:600">${esc(r.name)}</a><button class="pdfb" data-pdf="${esc(r.name)}">📄</button></td><td class="n">${usd(r.e)}</td><td class="n" style="color:${r.d ? 'var(--bad)' : 'inherit'}">${r.d ? usd(r.d) : '—'}</td><td class="n"><b>${usd(r.p)}</b></td></tr>`).join('') +
+    `<tr><td><b>${T.total}</b></td><td class="n"><b>${usd(tot.e)}</b></td><td class="n"><b>${tot.d ? usd(tot.d) : '—'}</b></td><td class="n"><b>${usd(tot.p)}</b></td></tr></table></div>`;
+  h += `<div class="hint" style="text-align:center">${T.openPay}. ${T.payNote}</div>`;
+  const v = $('#view'); v.innerHTML = h;
+  v.querySelectorAll('#pam .chip').forEach(b => b.onclick = () => { pa.ym = b.dataset.v; renderPayAll(); });
+  v.querySelectorAll('#pah button').forEach(b => b.onclick = () => { pa.half = +b.dataset.h; renderPayAll(); });
+  v.querySelectorAll('[data-p]').forEach(a => a.onclick = e => { e.preventDefault(); AS = a.dataset.p; PAY = null; tab = 'pay'; startAs('pay'); });
+  v.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => {
+    b.disabled = true; b.textContent = '…';
+    call('statementPdf', { name: b.dataset.pdf, ym: pa.ym, half: pa.half }).then(() => { b.textContent = '✅'; toast(T.pdfSent); })
+      .catch(e => { b.disabled = false; b.textContent = '📄'; toast(errMsg(e), true); });
+  });
+  const on = $('#pam .chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+// ── старт
+function startAs(tabAfter) { start(tabAfter); }
+function start(tabAfter) {
+  loading();
+  call('init').then(d => {
+    S = d;
+    if (d.lang && TT[d.lang]) T = TT[d.lang];
+    $('#hello').textContent = d.name;
+    if (d.admin) {
+      const bar = $('#asbar'); bar.classList.remove('hidden');
+      const pickAs = n => { AS = n; PAY = null; PA = null; SUP = null; SK = null; resetForm(); added.length = 0; listOffset = 0; give.sel = []; start(); };
+      bar.innerHTML = d.admin.as
+        ? `<div class="asrow"><b>${esc(T.asOn(d.admin.as))}</b><button class="asbtn" id="asX">${T.asExit}</button></div><div class="asnote">Всё, что внесёшь или передашь, запишется в таблицу ${esc(d.admin.as)}. Тестовые записи потом удали.</div>`
+        : `<div class="asrow"><span></span><button class="asbtn" id="asOpen">${T.asBtn}</button></div><div class="chips hidden" id="asList" style="margin-top:8px">${d.admin.names.map(n => `<button class="chip" data-as="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+      const ax = $('#asX'); if (ax) ax.onclick = () => pickAs('');
+      const ao = $('#asOpen'); if (ao) ao.onclick = () => $('#asList').classList.toggle('hidden');
+      bar.querySelectorAll('[data-as]').forEach(b => b.onclick = () => pickAs(b.dataset.as));
+    }
+    $('#hdrSub').textContent = short(d.today);
+    go(tabAfter || (d.owner ? (d.isAdmin ? 'review' : 'confirm') : (d.pending && d.pending.length ? 'give' : 'list')));
+  }).catch(e => failed(e, start));
+}
+start();
+})();
+</script>
+</body>
+</html>
