@@ -64,6 +64,15 @@
   .top { display: flex; justify-content: space-between; gap: 8px; }
   .amt { font-weight: 600; white-space: nowrap; }
   .meta { color: var(--muted); font-size: 13px; }
+  .isb { border: 0; background: none; color: var(--muted); font-size: 13px; padding: 8px 0 0; cursor: pointer; font-family: inherit; }
+  .isb.sm { padding: 0 2px; font-size: 15px; }
+  .ov { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .ov .sheet { background: var(--bg); width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 16px 16px 24px; max-height: 88vh; overflow: auto; }
+  .ov .sheet h3 { margin: 0 0 4px; font-size: 18px; }
+  .iss .q { white-space: pre-line; margin: 6px 0; font-size: 15px; }
+  .iss .ans { white-space: pre-line; border-left: 3px solid var(--accent); padding-left: 8px; margin-top: 6px; font-size: 14px; }
+  .asrow { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  .asbtn { border: 1px dashed var(--line); background: none; color: var(--muted); border-radius: 10px; padding: 7px 10px; font: 13px inherit; font-family: inherit; cursor: pointer; }
   .oi { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
   .oi:first-child { border-top: 0; }
   .oi.on .nm { font-weight: 600; }
@@ -76,9 +85,26 @@
   .trk div i { display: block; height: 5px; border-radius: 3px; background: var(--line); margin-bottom: 4px; }
   .trk div.on { color: var(--text); font-weight: 600; } .trk div.on i { background: var(--accent); }
   .ord .its { font-size: 14px; line-height: 1.5; }
+  .sk { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .sk:first-child { border-top: 0; }
+  .sk .nm small { display: block; color: var(--muted); font-size: 12px; }
+  .sk .num { font-weight: 700; white-space: nowrap; text-align: right; }
+  .sk.low .num { color: var(--bad); } .sk.low .nm small { color: var(--bad); }
+  .sk input { width: 72px; text-align: center; padding: 8px; flex: none; }
+  .lowbox { border-left: 4px solid var(--bad); }
   .osend { position: sticky; bottom: 76px; z-index: 5; }
   .pdfb { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 3px 7px; font-size: 12px; cursor: pointer; margin-left: 6px; }
-  .cl { padding: 14px 14px 10px; }
+  .cl { padding: 14px 14px 10px; cursor: pointer; }
+  .cl .chev { color: var(--muted); font-weight: 400; display: inline-block; transition: transform .15s; }
+  .cl.open .chev { transform: rotate(180deg); }
+  .cl .time { margin-bottom: 0 !important; }
+  .cl .det { margin-top: 6px; }
+  .pendb { display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid var(--bad); background: var(--bad-soft); color: var(--text); font: 600 15px inherit; font-family: inherit; padding: 13px 14px; cursor: pointer; }
+  details.fold { margin-top: 18px; }
+  details.fold summary { list-style: none; cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin: 0 2px 8px; }
+  details.fold summary::-webkit-details-marker { display: none; }
+  details.fold summary::after { content: ' ▾'; }
+  details.fold[open] summary::after { content: ' ▴'; }
   .cl .clh { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
   .cl .name { font-size: 17px; font-weight: 700; line-height: 1.25; }
   .cl .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 10px; background: var(--line); vertical-align: 2px; }
@@ -187,7 +213,7 @@ const L = STATIC ? (/^(ru|uk|be)/i.test(TGLANG) ? 'ru' : 'en') : (document.body.
 
 const TT = {
   ru: {
-    tabWork: 'Уборки и $', tabOrder: 'Средства', orderTitle: 'Заказ материалов', orderTo: n => `Заказ уйдёт: ${n}`, orderNote: 'Комментарий (размер футболки, срочно и т.п.)', orderSend: n => `Отправить заказ · ${n} шт.`, orderSent: n => `Заказ отправлен: ${n} ✅`, orderPick: 'Выбери позиции', orderRecent: 'Мои заказы', orderDone: 'собрано', orderNew: 'ждёт', stNew: 'Отправлен', stAcc: 'Принят', stPack: 'Собран', stGot: 'Получен', stCancel: 'Отменён', orderGot: '✅ Получила', orderCancel: 'Отменить', orderTrack: 'Мои заказы', orderNewBtn: '➕ Новый заказ', orderWait: n => `Ждём, когда ${n} примет заказ`, orderReady: 'Собрано — можно забирать', pdfSent: 'PDF придёт в чат с ботом 📄', pdfAll: 'PDF',
+    tabWork: 'Уборки и $', tabIn: 'Внести', segExp: 'Трата', segGive: 'Передать $', pendBanner: n => `📥 Тебе передали деньги — подтверди (${n})`, more: 'подробнее', tabOrder: 'Средства', tabStock: 'Склад', tabRestock: 'Закупка', rsNew: 'Новая закупка', rsHint: 'Сколько купить — для того, что заканчивается, уже подставлено. Можно поменять или добавить.', rsSend: n => `Отправить Жене · ${n} поз.`, rsSent: n => `Отправлено: ${n} ✅`, rsMine: 'Закупки', rsNone: 'Закупок нет 👌', rsSt: { new: 'Отправлен', accepted: 'Принят', bought: 'Куплено', got: 'На складе', cancel: 'Отменён' }, rsAccept: '👍 Принято', rsBought: '🛍 Купила', rsGot: '📥 Приняла на склад', rsCancel: 'Отменить', rsFrom: 'Закупка для склада', rsPersonal: 'Заказы Дианы для себя', rsDone: 'Завершённые', rsNote: 'Комментарий (магазин, срочно…)', rsBuyer: n => `Закупку делает: ${n}`, rsAlready: n => `уже заказано ${n}`, rsGotHint: 'Когда привезут — нажми «Приняла на склад», остатки прибавятся сами.', skOrders: 'Заказы', skStock: 'Остатки', skIn: 'Приход', skCount: 'Пересчёт', skLow: n => `Надо купить: ${n} поз.`, skAllOk: 'Всё в норме 👌', skSendList: '📨 Прислать список в Telegram', skSent: 'Список отправлен в чат с ботом', skMin: 'мин', skBuy: 'купить', skNoMin: 'минимум не задан', skSaveIn: 'Сохранить приход', skSaveCount: 'Сохранить пересчёт', skSaved: 'Склад обновлён ✅', skHintIn: 'Сколько купила/привезла — прибавится к остатку.', skHintCount: 'Сколько есть на самом деле — заменит остаток.', skHintMin: 'Минимум и «держать» — во вкладке «Приход» → «Минимум»', skMinTab: 'Минимум', skKeep: 'держать', skHintMinSet: 'Минимум — при каком остатке пора докупать. Держать — до скольких докупать (пусто = минимум × 2).', skSaveMin: 'Сохранить минимумы', skOpenSheet: 'Открыть таблицу склада', skNoOrders: 'Новых заказов нет 👌', skAccept: '👍 Принято', skPacked: '📦 Собрала', skFrom: 'от', orderTitle: 'Заказ материалов', orderTo: n => `Заказ уйдёт: ${n}`, orderNote: 'Комментарий (размер футболки, срочно и т.п.)', orderSend: n => `Отправить заказ · ${n} шт.`, orderSent: n => `Заказ отправлен: ${n} ✅`, orderPick: 'Выбери позиции', orderRecent: 'Мои заказы', orderDone: 'собрано', orderNew: 'ждёт', stNew: 'Отправлен', stAcc: 'Принят', stPack: 'Собран', stGot: 'Получен', stCancel: 'Отменён', orderGot: '✅ Получила', orderCancel: 'Отменить', orderTrack: 'Мои заказы', orderNewBtn: '➕ Новый заказ', orderWait: n => `Ждём, когда ${n} примет заказ`, orderReady: 'Собрано — можно забирать', pdfSent: 'PDF придёт в чат с ботом 📄', pdfAll: 'PDF',
     tabAdd: 'Трата', tabGive: 'Передать', tabList: 'Траты', tabPay: 'Выплата', tabConfirm: 'Подтвердить', tabHand: 'На руках',
     date: 'Дата', today: 'Сегодня', yesterday: 'Вчера', wd: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'],
     what: 'Что вносим', client: 'Клиент', clientPh: 'Или впиши имя клиента', pair: 'Откуда → куда', from: 'Откуда (клиент)', to: 'Куда (клиент)',
@@ -197,13 +223,14 @@ const TT = {
     noClients: 'Уборок за этот день в таблице нет — впиши имя.', est: (v, r) => `≈ $${v} за доезд (${r}), после проверки офисом`,
     r1099: f => `первые ${f} мин не оплачиваются`, rW2: 'с первой минуты', justAdded: 'Только что добавлено',
     mapShot: 'Скриншот маршрута из карт (необязательно)', forMiles: 'за мили', byMaps: 'по картам',
-    clTime: 'Время', clPay: 'Уборка', clTravel: 'Доезд', clMiles: 'Мили', clTips: 'Чай', clReview: 'Отзыв', clLead: 'Бригадир', clMentor: 'Наставник', trainee: 'стажёр', perH: '/ч', mi: 'mi',
+    clTime: 'Время', clPay: 'Уборка', clTravel: 'Доезд', clMiles: 'Мили', clTips: 'Чай', clReview: 'Отзыв', clLead: 'Бригадир', clMentor: 'Наставник', clTrainee: 'Со стажёром', traineeNoName: 'имя ещё не внесено', trainee: 'стажёр', perH: '/ч', mi: 'mi',
     cleanings: 'Уборки', noCleanings: 'Уборок за этот период пока нет', hoursShort: 'ч', cleanPay: 'Оплата за уборки', travelW: 'доезд', tipsW: 'чай', periodSummary: 'Сводка за период',
     extraBtn: '➕ Нет в списке — добавить', extraTitle: 'Кэш или чек, которого нет в списке', recvFrom: 'От кого получила', clientWord: 'Клиент',
     giveToX: 'Кому передала', keepIt: 'Пока у меня', handDate: 'Когда передала', recvDate: 'Когда получила', saveGive: 'Сохранить',
     savedKept: 'Записано ✅', viewCards: 'Карточки', viewTable: 'Таблица', mySheet: '📄 Моя Google-таблица',
     thDate: 'Дата', thWhat: 'Что', thWho: 'Клиент', thSum: 'Сумма', thSt: 'Статус',
-    tabReview: 'Проверка', tabFeed: 'Лента', tabPayAll: 'Выплаты', tabTransfers: 'Передачи',
+    tabReview: 'Траты', tabIssues: 'Вопросы', tabStatements: 'Расчётки', tabMoney: 'Деньги', wrong: 'Что-то не так', wrongPay: '⚠️ Что-то не так с выплатой', issTitle: 'Что не так?', issTopic: 'О чём', issText: 'Опиши, что не так и как должно быть', issPhoto: '📷 Добавить фото/скриншот', issSend: 'Отправить в офис', issSent: 'Отправлено в офис — ответ придёт в Telegram ✅', issMine: 'Мои вопросы', issNone: 'Открытых вопросов нет 👌', issDone: 'Решённые', issReply: '💬 Ответить', issFixed: '✅ Исправлено', issOk: '❌ Всё верно', issAnswerPh: 'Ответ клинерше', issOkPh: 'Почему всё верно — объяснение для клинерши', issSendAns: 'Отправить', issSt: { open: 'Новый', work: 'В работе', fixed: 'Исправлено', ok: 'Всё верно' }, issFrom: 'О чём', stmHint: 'PDF придёт в чат с ботом — его можно переслать клинерше', stmDl: '📄 Скачать', stmDlAll: n => `📄 Скачать все (${n})`, stmSentAll: n => `Отправлено PDF: ${n}`, asBtn: '👁 Посмотреть как клинер', asOn: n => `👁 Экран: ${n}`, asExit: '✖ Выйти', toPay: 'К выплате', reviewEmpty: 'Все траты проверены 👌', approveWho: (n, k) => `✅ Одобрить все у ${n} (${k})`, waitN: n => `Ждут проверки: ${n}`,
+    tabFeed: 'Лента', tabPayAll: 'Выплаты', tabTransfers: 'Передачи',
     all: 'Все', approve: '✅ Проверено', reject: '❌ Отклонить', rejectDo: 'Отклонить', reason: 'Причина (необязательно, увидит клинерша)',
     approveAll: n => `✅ Подтвердить все показанные (${n})`, approveAllQ: n => `Отметить «Проверено» ${n} записей?`, allReviewed: 'Всё проверено 👌',
     unsynced: 'Ещё не в офисной таблице — придут утром после переноса:', koala: 'Уборки в этот день', found: 'уборка найдена',
@@ -225,7 +252,7 @@ const TT = {
     need: 'Заполни', photoBig: 'Фото не загрузилось', office: 'Офис',
   },
   en: {
-    tabWork: 'Jobs & $', tabOrder: 'Supplies', orderTitle: 'Supplies order', orderTo: n => `Order goes to: ${n}`, orderNote: 'Comment (T-shirt size, urgent, etc.)', orderSend: n => `Send order · ${n} pcs`, orderSent: n => `Order sent to ${n} ✅`, orderPick: 'Pick items', orderRecent: 'My orders', orderDone: 'packed', orderNew: 'waiting', stNew: 'Sent', stAcc: 'Accepted', stPack: 'Packed', stGot: 'Received', stCancel: 'Cancelled', orderGot: '✅ Received', orderCancel: 'Cancel', orderTrack: 'My orders', orderNewBtn: '➕ New order', orderWait: n => `Waiting for ${n} to accept`, orderReady: 'Packed — ready for pickup', pdfSent: 'The PDF will arrive in the bot chat 📄', pdfAll: 'PDF',
+    tabWork: 'Jobs & $', tabIn: 'Add', segExp: 'Expense', segGive: 'Hand over $', pendBanner: n => `📥 Someone handed you money — please confirm (${n})`, more: 'details', tabOrder: 'Supplies', tabStock: 'Stock', tabRestock: 'Purchase', rsNew: 'New purchase', rsHint: 'Quantities for what is running low are filled in. You can change or add.', rsSend: n => `Send to Jeny · ${n} items`, rsSent: n => `Sent to ${n} ✅`, rsMine: 'Purchases', rsNone: 'No purchases 👌', rsSt: { new: 'Sent', accepted: 'Accepted', bought: 'Bought', got: 'In stock', cancel: 'Cancelled' }, rsAccept: '👍 Accept', rsBought: '🛍 Bought', rsGot: '📥 Received to stock', rsCancel: 'Cancel', rsFrom: 'Stock purchase', rsPersonal: 'Diana’s own orders', rsDone: 'Done', rsNote: 'Comment (store, urgent…)', rsBuyer: n => `Purchase by: ${n}`, rsAlready: n => `already ordered ${n}`, rsGotHint: 'When it arrives — tap “Received to stock”, stock updates itself.', skOrders: 'Orders', skStock: 'In stock', skIn: 'Received', skCount: 'Recount', skLow: n => `To buy: ${n} items`, skAllOk: 'All good 👌', skSendList: '📨 Send the list to Telegram', skSent: 'The list was sent to the bot chat', skMin: 'min', skBuy: 'buy', skNoMin: 'no minimum set', skSaveIn: 'Save received', skSaveCount: 'Save recount', skSaved: 'Stock updated ✅', skHintIn: 'How many you bought — added to stock.', skHintCount: 'How many there really are — replaces stock.', skHintMin: 'Minimum and “keep” — in “Received” → “Minimum”', skMinTab: 'Minimum', skKeep: 'keep', skHintMinSet: 'Minimum — when it is time to restock. Keep — how many to restock up to (empty = minimum × 2).', skSaveMin: 'Save minimums', skOpenSheet: 'Open the stock sheet', skNoOrders: 'No new orders 👌', skAccept: '👍 Accept', skPacked: '📦 Packed', skFrom: 'from', orderTitle: 'Supplies order', orderTo: n => `Order goes to: ${n}`, orderNote: 'Comment (T-shirt size, urgent, etc.)', orderSend: n => `Send order · ${n} pcs`, orderSent: n => `Order sent to ${n} ✅`, orderPick: 'Pick items', orderRecent: 'My orders', orderDone: 'packed', orderNew: 'waiting', stNew: 'Sent', stAcc: 'Accepted', stPack: 'Packed', stGot: 'Received', stCancel: 'Cancelled', orderGot: '✅ Received', orderCancel: 'Cancel', orderTrack: 'My orders', orderNewBtn: '➕ New order', orderWait: n => `Waiting for ${n} to accept`, orderReady: 'Packed — ready for pickup', pdfSent: 'The PDF will arrive in the bot chat 📄', pdfAll: 'PDF',
     tabAdd: 'Expense', tabGive: 'Hand over', tabList: 'Expenses', tabPay: 'Pay', tabConfirm: 'Confirm', tabHand: 'On hand',
     date: 'Date', today: 'Today', yesterday: 'Yesterday', wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     what: 'What', client: 'Client', clientPh: 'Or type the client name', pair: 'From → to', from: 'From (client)', to: 'To (client)',
@@ -235,13 +262,14 @@ const TT = {
     noClients: 'No cleanings found for this day — type the name.', est: (v, r) => `≈ $${v} travel pay (${r}), after office review`,
     r1099: f => `first ${f} min unpaid`, rW2: 'from the first minute', justAdded: 'Just added',
     mapShot: 'Map screenshot of the route (optional)', forMiles: 'mileage', byMaps: 'maps',
-    clTime: 'Time', clPay: 'Cleaning', clTravel: 'Travel', clMiles: 'Mileage', clTips: 'Tips', clReview: 'Review', clLead: 'Team lead', clMentor: 'Mentor', trainee: 'trainee', perH: '/h', mi: 'mi',
+    clTime: 'Time', clPay: 'Cleaning', clTravel: 'Travel', clMiles: 'Mileage', clTips: 'Tips', clReview: 'Review', clLead: 'Team lead', clMentor: 'Mentor', clTrainee: 'With a trainee', traineeNoName: 'name not added yet', trainee: 'trainee', perH: '/h', mi: 'mi',
     cleanings: 'Cleanings', noCleanings: 'No cleanings in this period yet', hoursShort: 'h', cleanPay: 'Cleaning pay', travelW: 'travel', tipsW: 'tips', periodSummary: 'Period summary',
     extraBtn: '➕ Not in the list — add', extraTitle: 'Cash or check that is not in the list', recvFrom: 'Received from', clientWord: 'Client',
     giveToX: 'Handed to', keepIt: 'Still with me', handDate: 'Handed over on', recvDate: 'Received on', saveGive: 'Save',
     savedKept: 'Saved ✅', viewCards: 'Cards', viewTable: 'Table', mySheet: '📄 My Google sheet',
     thDate: 'Date', thWhat: 'What', thWho: 'Client', thSum: 'Amount', thSt: 'Status',
-    tabReview: 'Review', tabFeed: 'Feed', tabPayAll: 'Payroll', tabTransfers: 'Handovers',
+    tabReview: 'Expenses', tabIssues: 'Questions', tabStatements: 'Statements', tabMoney: 'Money', wrong: 'Something is wrong', wrongPay: '⚠️ Something is wrong with pay', issTitle: 'What is wrong?', issTopic: 'Topic', issText: 'Describe what is wrong and what it should be', issPhoto: '📷 Add photo/screenshot', issSend: 'Send to the office', issSent: 'Sent to the office — the reply will come in Telegram ✅', issMine: 'My questions', issNone: 'No open questions 👌', issDone: 'Resolved', issReply: '💬 Reply', issFixed: '✅ Fixed', issOk: '❌ It is correct', issAnswerPh: 'Reply to the cleaner', issOkPh: 'Why it is correct — explanation', issSendAns: 'Send', issSt: { open: 'Sent', work: 'In progress', fixed: 'Fixed', ok: 'Correct' }, issFrom: 'About', stmHint: 'The PDF will arrive in the bot chat — you can forward it', stmDl: '📄 Download', stmDlAll: n => `📄 Download all (${n})`, stmSentAll: n => `PDFs sent: ${n}`, asBtn: '👁 View as cleaner', asOn: n => `👁 Viewing: ${n}`, asExit: '✖ Exit', toPay: 'To pay', reviewEmpty: 'All expenses reviewed 👌', approveWho: (n, k) => `✅ Approve all for ${n} (${k})`, waitN: n => `Waiting for review: ${n}`,
+    tabFeed: 'Feed', tabPayAll: 'Payroll', tabTransfers: 'Handovers',
     all: 'All', approve: '✅ Approve', reject: '❌ Reject', rejectDo: 'Reject', reason: 'Reason (optional, the cleaner will see it)',
     approveAll: n => `✅ Approve all shown (${n})`, approveAllQ: n => `Approve ${n} entries?`, allReviewed: 'All reviewed 👌',
     unsynced: 'Not in the office sheet yet — arrive in the morning:', koala: 'Cleanings that day', found: 'cleaning found',
@@ -319,23 +347,26 @@ let S = null;
 let tab = null;
 const form = { date: null, cat: null, client: '', from: '', to: '', manual: false, auto: false, minutes: '', seattle: false, amount: '', cashType: '', comment: '', photo: null };
 const added = [];
+const ISS_TOPICS = { ru: [['hours', 'Часы / время'], ['rate', 'Ставка'], ['travel', 'Доезд / мили'], ['tips', 'Чай'], ['review', 'Отзыв'], ['lead', 'Бригадир / наставник'], ['pay', 'Выплата'], ['expense', 'Трата'], ['other', 'Другое']],
+  en: [['hours', 'Hours / time'], ['rate', 'Rate'], ['travel', 'Travel / mileage'], ['tips', 'Tips'], ['review', 'Review'], ['lead', 'Team lead / mentor'], ['pay', 'Pay'], ['expense', 'Expense'], ['other', 'Other']] };
 const resetForm = () => Object.assign(form, { cat: null, client: '', from: '', to: '', manual: false, auto: false, minutes: '', seattle: false, amount: '', cashType: '', comment: '', photo: null });
 
 // ── navigation
 function tabs() {
-  if (S.owner && S.isAdmin) return [['review', '✅', T.tabReview], ['feed', '📰', T.tabFeed], ['payall', '💵', T.tabPayAll], ['confirm', '📥', T.tabTransfers], ['hand', '👛', T.tabHand]];
-  return S.owner ? [['confirm', '📥', T.tabConfirm], ['hand', '👛', T.tabHand]]
-    : [['list', '🧹', T.tabWork], ['pay', '💵', T.tabPay], ['add', '➕', T.tabAdd], ['give', '💸', T.tabGive], ['order', '🛒', T.tabOrder]];
+  const st = S.stockRole ? [['stock', '📦', T.tabStock]] : [];
+  if (S.owner && S.isAdmin) return [['review', '✅', T.tabReview], ['issues', '⚠️', T.tabIssues], ['statements', '📄', T.tabStatements], ['money', '💸', T.tabMoney]].concat(st);
+  return S.owner ? [['confirm', '📥', T.tabConfirm], ['hand', '👛', T.tabHand]].concat(S.restockRole ? [['restock', '🛍', T.tabRestock]] : [])
+    : [['list', '🧹', T.tabWork], ['pay', '💵', T.tabPay], ['add', '➕', T.tabIn], ['order', '🛒', T.tabOrder]].concat(st);
 }
 function renderNav() {
   const badge = S.pending && S.pending.length ? `<span class="badge">${S.pending.length}</span>` : '';
   $('#nav').innerHTML = tabs().map(([id, i, n]) =>
-    `<button data-t="${id}" class="${id === tab ? 'on' : ''}"><span class="i">${i}</span>${n}${(id === 'give' || id === 'confirm') ? badge : ''}</button>`).join('');
+    `<button data-t="${id}" class="${id === tab || (id === 'add' && tab === 'give') ? 'on' : ''}"><span class="i">${i}</span>${n}${(id === 'give' || id === 'confirm' || (id === 'add' && !S.owner)) ? badge : ''}</button>`).join('');
   $('#nav').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.t));
 }
 function go(t) {
   tab = t; renderNav(); window.scrollTo(0, 0);
-  ({ add: viewAdd, give: viewGive, list: viewList, pay: viewPay, confirm: viewConfirm, hand: viewOwnerHand, review: viewReview, feed: viewFeed, payall: viewPayAll, order: viewOrder })[t]();
+  ({ add: viewAdd, give: viewGive, list: viewList, pay: viewPay, confirm: viewConfirm, hand: viewOwnerHand, review: viewReview, feed: viewFeed, payall: viewPayAll, order: viewOrder, stock: viewStock, issues: viewIssues, statements: viewStatements, money: viewMoney, restock: viewRestock })[t]();
 }
 
 // ═════ ➕ Добавить ═════
@@ -345,17 +376,24 @@ function clientsFor(date) {
 }
 const pairsOf = cl => { const p = []; for (let i = 0; i + 1 < cl.length; i++) p.push([cl[i], cl[i + 1]]); return p; };
 
+function inSeg(cur) {
+  if (S.owner) return '';
+  const n = S.pending && S.pending.length;
+  return `<div class="seg" id="inm"><button class="${cur === 'add' ? 'on' : ''}" data-v="add">➕ ${T.segExp}</button><button class="${cur === 'give' ? 'on' : ''}" data-v="give">💸 ${T.segGive}${n ? ' · ' + n : ''}</button></div>`;
+}
+function wireInSeg() { document.querySelectorAll('#inm button').forEach(b => b.onclick = () => go(b.dataset.v)); }
 function viewAdd() {
   if (!form.date) form.date = S.today;
   const v = $('#view');
   const cat = S.cats.find(c => c.label === form.cat);
   const code = cat ? cat.code : null;
-  let html = `<div class="card"><label class="f">${T.date}</label>${dateChips(S.days, form.date, 'dt')}`;
+  let html = inSeg('add') + `<div class="card"><label class="f">${T.date}</label>${dateChips(S.days, form.date, 'dt')}`;
   html += `<label class="f">${T.what}</label><div class="chips" id="cats">` +
     S.cats.map(c => `<button class="chip ${c.label === form.cat ? 'on' : ''}" data-c="${esc(c.label)}">${ICON[c.code] || ''} ${esc(c.show || c.label)}</button>`).join('') + '</div></div>';
   if (code) html += `<div class="card" id="fields"><div class="empty" style="padding:8px"><span class="spin"></span></div></div>`;
   if (added.length) html += `<h2>${T.justAdded}</h2>` + added.slice(-5).reverse().map(a => `<div class="card">${esc(a)}</div>`).join('');
   v.innerHTML = html;
+  wireInSeg();
 
   const newDate = d => { form.date = d; form.client = form.from = form.to = ''; form.manual = form.auto = false; viewAdd(); };
   v.querySelectorAll('#dt .chip').forEach(b => b.onclick = () => newDate(b.dataset.d));
@@ -499,7 +537,7 @@ function viewGive() {
     if (!give.date) give.date = S.today;
     if (!give.to || d.handTo.indexOf(give.to) < 0) give.to = d.handTo[0];
     give.sel = give.sel.filter(r => d.onHand.some(i => i.row === r));
-    let h = incomingHtml(d.incoming);
+    let h = inSeg('give') + incomingHtml(d.incoming);
     h += extraHtml();
     if (!d.onHand.length) h += `<div class="card empty">${T.nothingOnHand}</div>`;
     else {
@@ -513,6 +551,7 @@ function viewGive() {
     if (d.pending.length) h += `<h2>${T.waiting}</h2><div class="card">` + d.pending.map(it => `<div class="meta">⏳ ${esc(itemLine(it))} → ${esc(it.handed)}</div>`).join('') + '</div>';
     const v = $('#view'); v.innerHTML = h;
     wireIncoming(viewGive);
+    wireInSeg();
     wireExtra(d);
     v.querySelectorAll('.sel').forEach(el => el.onclick = () => {
       const r = +el.dataset.r, k = give.sel.indexOf(r); if (k >= 0) give.sel.splice(k, 1); else give.sel.push(r);
@@ -609,10 +648,12 @@ function wireIncoming(after) {
 // ═════ 📋 Траты ═════
 let listOffset = 0, listMode = 'cards', listView = 'clean';
 function listTop(label) {
-  return `<div class="per"><button id="pv">‹</button><b>${esc(label)}</b><button id="nx" ${listOffset >= 0 ? 'disabled' : ''}>›</button></div>` +
+  const n = !S.owner && S.pending && S.pending.length;
+  return (n ? `<button class="card pendb" id="pendB">${T.pendBanner(n)} ›</button>` : '') + `<div class="per"><button id="pv">‹</button><b>${esc(label)}</b><button id="nx" ${listOffset >= 0 ? 'disabled' : ''}>›</button></div>` +
     `<div class="seg" id="lv"><button class="${listView === 'clean' ? 'on' : ''}" data-v="clean">🧹 ${T.cleanings}</button><button class="${listView === 'exp' ? 'on' : ''}" data-v="exp">🧾 ${T.tabList}</button></div>`;
 }
 function wireListTop(again) {
+  const pb = $('#pendB'); if (pb) pb.onclick = () => go('give');
   document.querySelectorAll('#lv button').forEach(b => b.onclick = () => { listView = b.dataset.v; viewList(); });
   $('#pv').onclick = () => { listOffset--; again(); };
   $('#nx').onclick = () => { if (listOffset < 0) { listOffset++; again(); } };
@@ -632,21 +673,23 @@ function viewCleanings() {
         if (x.date !== last) { h += `<h2>${short(x.date)} · ${T.wd[wday(x.date)]}</h2>`; last = x.date; }
         const ln = (icon, label, note, v) => `<div class="ln"><span>${icon} ${label}${note ? ` <small>${note}</small>` : ''}</span><span class="v">${v ? '$' + money(v) : '–'}</span></div>`;
         const hrs = Math.round(x.hours * 100) / 100;
-        h += `<div class="card cl"><div class="clh"><div><div class="name">${esc(x.client)}${x.lead ? ' <span class="badge">👑 ' + T.clLead + '</span>' : ''}${x.trainees && x.trainees.length ? ' <span class="badge">🎓 ' + T.clMentor + '</span>' : ''}</div>${x.address ? `<div class="addr">📍 ${esc(x.address)}</div>` : ''}</div><div class="tot">$${money(x.total)}</div></div>` +
-          `<div class="time"><span>🕗 ${x.start || x.end ? esc(x.start || '?') + ' – ' + esc(x.end || '…') : T.clTime}</span><b>${hrs} ${T.hoursShort}</b></div>` +
+        h += `<div class="card cl"><div class="clh"><div><div class="name">${esc(x.client)}${x.lead ? ' <span class="badge">👑 ' + T.clLead + '</span>' : ''}${x.mentor ? ' <span class="badge">🎓 ' + T.clMentor + '</span>' : (x.trainees && x.trainees.length) || x.traineeFlag ? ' <span class="badge">🎓 ' + T.clTrainee + '</span>' : ''}</div>${x.address ? `<div class="addr">📍 ${esc(x.address)}</div>` : ''}</div><div class="tot">$${money(x.total)}</div></div>` +
+          `<div class="time"><span>🕗 ${x.start || x.end ? esc(x.start || '?') + ' – ' + esc(x.end || '…') : T.clTime}</span><b>${hrs} ${T.hoursShort} <span class="chev">▾</span></b></div><div class="det hidden">` +
           ln('🧹', T.clPay, `${hrs} ${T.hoursShort} × $${money(x.rate)}${T.perH}`, x.pay) +
-          (x.travel || x.travelMin ? ln('🚗', T.clTravel, x.travelMin ? `${x.travelMin} ${T.min}` : '', x.travel) : '') +
-          (x.milesPay || x.miles ? ln('🛣', T.clMiles, x.miles ? `${x.miles} ${T.mi}` : '', x.milesPay) : '') +
+          (x.travel ? ln('🚗', T.clTravel, x.travelMin ? `${x.travelMin} ${T.min}` : '', x.travel) : '') +
+          (x.milesPay ? ln('🛣', T.clMiles, x.miles ? `${x.miles} ${T.mi}` : '', x.milesPay) : '') +
           (x.tips ? ln('💵', T.clTips, '', x.tips) : '') +
           (x.review || x.reviewType ? ln('⭐', T.clReview, esc(x.reviewType || ''), x.review) : '') +
           (x.lead ? ln('👑', T.clLead, '', x.lead) : '') +
-          (x.trainees && x.trainees.length ? `<div class="ln"><span>🎓 ${T.clMentor} <small>${T.trainee}: ${esc(x.trainees.join(', '))}</small></span><span class="v">✓</span></div>` : '') + '</div>';
+          (x.trainees && x.trainees.length ? `<div class="ln"><span>🎓 ${x.mentor ? T.clMentor : T.clTrainee} <small>${T.trainee}: ${esc(x.trainees.join(', '))}</small></span><span class="v">✓</span></div>` : x.traineeFlag ? `<div class="ln"><span>🎓 ${T.clTrainee} <small>${T.traineeNoName}</small></span><span class="v">✓</span></div>` : '') +
+          `<button class="isb" data-iss="hours" data-ctx="${esc(short(x.date) + ' ' + x.client + ' · ' + hrs + ' ' + T.hoursShort + ' · $' + money(x.total))}">⚠️ ${T.wrong}</button></div></div>`;
       });
     }
     if (d.summary && d.summary.length) {
       h += `<h2>${T.periodSummary}</h2><div class="card">` + d.summary.map(x => `<div class="pl ${x.kind === 'total' || x.kind === 'pay' ? 'total' : ''} ${x.value < 0 ? 'neg' : ''}"><span>${esc(x.label)}</span><span class="v">${esc(x.text)}</span></div>`).join('') + '</div>';
     }
     $('#view').innerHTML = h;
+    document.querySelectorAll('.card.cl').forEach(c => c.onclick = e => { if (e.target.closest('[data-iss]')) return; c.querySelector('.det').classList.toggle('hidden'); c.classList.toggle('open'); });
     wireListTop(viewCleanings);
   }).catch(e => failed(e, viewCleanings));
 }
@@ -678,7 +721,7 @@ function viewList() {
       h += `<div class="card item"><div class="ico">${icon}</div><div class="body">
         <div class="top"><span>${line}</span><span class="amt">${amt}</span></div>
         <div class="top meta"><span>${short(it.date)}${it.comment ? ' · ' + esc(it.comment) : ''}${it.photo ? ` · <a href="${esc(it.photo)}" target="_blank">📷</a>` : ''}</span>
-        <span><span class="pill ${it.status}">${T.st[it.status]}</span>${it.deletable ? ` <button class="del" data-row="${it.row}" data-sig="${esc(it.sig)}">🗑</button>` : ''}</span></div>
+        <span><span class="pill ${it.status}">${T.st[it.status]}</span>${it.deletable ? ` <button class="del" data-row="${it.row}" data-sig="${esc(it.sig)}">🗑</button>` : ''} <button class="isb sm" title="${T.wrong}" data-iss="expense" data-ctx="${esc(short(it.date) + ' · ' + (it.cat || '') + (it.amount ? ' $' + money(it.amount) : ''))}">⚠️</button></span></div>
         ${it.office ? `<div class="office">💬 ${T.office}: ${esc(it.office)}</div>` : ''}</div></div>`;
     });
     if (d.items.length) {
@@ -742,16 +785,18 @@ function renderPay() {
   flush();
   if (!body) body = `<div class="card empty">${T.payEmpty}</div>`;
   h += body;
-  if (ref.length) h += `<h2>${T.ref}</h2><div class="card stat">` + ref.slice(0, 6).map(x => `<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('') + '</div>';
+  if (ref.length) h += `<details class="fold"><summary>${T.ref}</summary><div class="card stat">` + ref.slice(0, 6).map(x => `<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('') + '</div></details>';
 
   // опоздания за месяц
   const late = P.late[month];
-  h += `<h2>${T.lateT}</h2><div class="card late ${late && late.count ? '' : 'good'}">` +
+  h += `<details class="fold"><summary>${T.lateT}${late && late.count ? ' · ' + late.count : ''}</summary><div class="card late ${late && late.count ? '' : 'good'}">` +
     (late && late.count ? `<b>⏰ ${T.late(late.count, late.minutes)}</b>` +
       late.items.map(x => `<div class="pl"><span>${short(x.date)} · ${esc(x.client)}<br><small class="meta">${esc(x.plan)} → ${esc(x.fact)}</small></span><span class="v">+${x.min} ${T.min}</span></div>`).join('')
-      : T.noLate) + '</div>';
+      : T.noLate) + '</div></details>';
+  h += `<button class="btn ghost" data-iss="pay" data-ctx="${esc(month + (pick[0] && paySel.half ? ', ' + pick[0].c.label : ''))}" style="margin-top:12px">${T.wrongPay}</button><div id="myIss"></div>`;
   h += `<div class="hint" style="text-align:center">${T.payNote}</div>`;
   $('#view').innerHTML = h;
+  loadMyIssues();
   document.querySelectorAll('#months .chip').forEach(b => b.onclick = () => { paySel.m = +b.dataset.m; renderPay(); });
   document.querySelectorAll('#halves button').forEach(b => b.onclick = () => { paySel.half = +b.dataset.h; renderPay(); });
   const on = $('#months .chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -805,14 +850,14 @@ function renderReview() {
   let h = '';
   const un = Object.keys(rv.unsynced);
   if (un.length) h += `<div class="note" style="margin:0 0 10px">⏳ ${T.unsynced} ${un.map(k => `${esc(k)} ${rv.unsynced[k]}`).join(', ')}</div>`;
-  if (!items.length) { $('#view').innerHTML = h + `<div class="card empty">${T.allReviewed}</div>`; return; }
-  h += `<div class="chips scroll" id="rvc"><button class="chip ${rv.cat === 'all' ? 'on' : ''}" data-v="all">${T.all} <small>${items.length}</small></button>` +
-    Object.keys(cats).map(c => `<button class="chip ${rv.cat === c ? 'on' : ''}" data-v="${c}">${ICON[c] || ''} ${esc(cats[c].label)} <small>${cats[c].n}</small></button>`).join('') + '</div>';
-  h += `<div class="chips scroll" id="rvw" style="margin-top:8px"><button class="chip ${rv.who === 'all' ? 'on' : ''}" data-v="all">👥 ${T.all}</button>` +
-    Object.keys(who).map(w => `<button class="chip ${rv.who === w ? 'on' : ''}" data-v="${esc(w)}">${esc(w)} <small>${who[w]}</small></button>`).join('') + '</div>';
-  if (shown.length > 1) h += `<button class="btn ghost" id="rvAll" style="margin:12px 0 10px">${T.approveAll(shown.length)}</button>`;
-  else h += '<div style="height:10px"></div>';
-  shown.forEach(it => {
+  if (!items.length) { $('#view').innerHTML = h + `<div class="card empty">${T.reviewEmpty}</div>`; return; }
+  h += `<div class="hero"><div class="lbl">${T.waitN(items.length)}</div><div class="sub2">${Object.keys(who).map(w => esc(w) + ' ' + who[w]).join(' · ')}</div></div>`;
+  let lastWho = '';
+  shown.slice().sort((x, y) => x.cleaner < y.cleaner ? -1 : x.cleaner > y.cleaner ? 1 : 0).forEach(it => {
+    if (it.cleaner !== lastWho) {
+      lastWho = it.cleaner;
+      h += `<h2>${esc(it.cleaner)} · ${who[it.cleaner]}</h2>` + (who[it.cleaner] > 1 ? `<button class="btn ghost small" data-allw="${esc(it.cleaner)}" style="margin:0 0 10px;width:100%">${T.approveWho(it.cleaner, who[it.cleaner])}</button>` : '');
+    }
     const icon = it.code === 'cash' ? TICON[isCheck(it.kind) ? 'check' : 'cash'] : (ICON[it.code] || '•');
     h += `<div class="card" data-row="${it.row}"><div class="item"><div class="ico">${icon}</div><div class="body">
       <div class="top"><b>${esc(it.cleaner)}</b><span class="meta">${short(it.date)} · ${esc(it.cat)}</span></div>
@@ -842,7 +887,7 @@ function renderReview() {
   v.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => decide([byRow(b.dataset.ok)], true, '', b));
   v.querySelectorAll('[data-no]').forEach(b => b.onclick = () => { const box = b.closest('.card').querySelector('.rj'); box.classList.toggle('hidden'); const i = box.querySelector('input'); if (i) i.focus(); });
   v.querySelectorAll('[data-nogo]').forEach(b => b.onclick = () => decide([byRow(b.dataset.nogo)], false, b.closest('.rj').querySelector('input').value, b));
-  const all = $('#rvAll'); if (all) all.onclick = () => { if (confirm(T.approveAllQ(shown.length))) decide(shown, true, '', all); };
+  v.querySelectorAll('[data-allw]').forEach(b => b.onclick = () => { const list = shown.filter(i => i.cleaner === b.dataset.allw); if (confirm(T.approveAllQ(list.length))) decide(list, true, '', b); });
 }
 
 // ═════ Админ: 📰 Лента ═════
@@ -938,6 +983,282 @@ function renderOrder() {
   };
 }
 
+// ═════ 📦 Склад (Диана / админы) ═════
+let SK = null; const sk = { view: 'orders', inq: {} };
+function viewStock() {
+  if (SK) renderStock(); else loading();
+  call('stock').then(d => { SK = d; renderStock(); }).catch(e => { if (!SK) failed(e, viewStock); });
+}
+function renderStock() {
+  const pend = SK.orders.filter(o => o.st === 'new' || o.st === 'accepted').length;
+  let h = `<div class="seg" id="skv"><button class="${sk.view === 'orders' ? 'on' : ''}" data-v="orders">🛒 ${T.skOrders}${pend ? ' · ' + pend : ''}</button><button class="${sk.view === 'stock' ? 'on' : ''}" data-v="stock">📦 ${T.skStock}${SK.low ? ' · ⚠️' + SK.low : ''}</button><button class="${sk.view === 'in' || sk.view === 'count' || sk.view === 'min' ? 'on' : ''}" data-v="in">➕ ${T.skIn}</button><button class="${sk.view === 'buy' ? 'on' : ''}" data-v="buy">🛍 ${T.tabRestock}</button></div>`;
+  if (sk.view === 'buy') { $('#view').innerHTML = h + '<div id="rsBox"><div class="empty"><span class="spin"></span></div></div>'; wireStockSeg(); return renderRestockKeeper(); }
+  if (sk.view === 'orders') {
+    if (!SK.orders.length) h += `<div class="card empty">${T.skNoOrders}</div>`;
+    const steps = [['new', T.stNew], ['accepted', T.stAcc], ['packed', T.stPack], ['got', T.stGot]];
+    SK.orders.forEach(o => {
+      const idx = steps.findIndex(s => s[0] === o.st);
+      h += `<div class="card ord"><div class="top"><b>${esc(o.who)}</b><span class="meta">${esc(o.when)}</span></div>` +
+        `<div class="trk">${steps.map((s, i) => `<div class="${i <= idx ? 'on' : ''}"><i></i>${s[1]}</div>`).join('')}</div>` +
+        `<div class="its">${o.items.map(i => `${esc(i.name)}${i.qty ? ` — <b>${i.qty}</b>` : ''}`).join('<br>')}</div>` +
+        (o.note ? `<div class="meta" style="margin-top:4px">💬 ${esc(o.note)}</div>` : '') +
+        (o.st === 'new' || o.st === 'accepted' ? `<div class="row2" style="margin-top:10px">${o.st === 'new' ? `<button class="btn small ghost" data-oid="${esc(o.id)}" data-ost="a">${T.skAccept}</button>` : '<span></span>'}<button class="btn small ok" data-oid="${esc(o.id)}" data-ost="p">${T.skPacked}</button></div>` : '') + '</div>';
+    });
+  } else if (sk.view === 'stock') {
+    const low = [];
+    SK.groups.forEach(g => g.items.forEach(x => { if (x.low) low.push(x); }));
+    h += low.length ? `<div class="card lowbox"><b>${T.skLow(low.length)}</b><div class="its" style="margin-top:6px">${low.map(x => `${esc(x.name)} — ${T.skBuy} <b>${x.buy}</b>`).join('<br>')}</div><button class="btn small ghost" id="skAlert" style="margin-top:10px">${T.skSendList}</button></div>`
+      : `<div class="card empty" style="padding:14px">${T.skAllOk}</div>`;
+    SK.groups.forEach(g => {
+      h += `<h2>${esc(g.title)}</h2><div class="card">` + g.items.map(x => `<div class="sk ${x.low ? 'low' : ''}"><span class="nm">${esc(x.name)}<small>${x.min !== null ? T.skMin + ' ' + x.min + (x.low ? ' · ' + T.skBuy + ' ' + x.buy : '') : T.skNoMin}</small></span><span class="num">${x.stock === null ? '—' : x.stock}</span></div>`).join('') + '</div>';
+    });
+    h += `<div class="hint" style="text-align:center">${T.skHintMin}. <a href="${esc(SK.sheetUrl)}" target="_blank">${T.skOpenSheet}</a></div>`;
+  } else {
+    const mode = sk.view;
+    h += `<div class="seg" id="skm"><button class="${mode === 'in' ? 'on' : ''}" data-m="in">➕ ${T.skIn}</button><button class="${mode === 'count' ? 'on' : ''}" data-m="count">🔢 ${T.skCount}</button><button class="${mode === 'min' ? 'on' : ''}" data-m="min">⚠️ ${T.skMinTab}</button></div>`;
+    h += `<div class="hint" style="margin:0 2px 8px">${mode === 'in' ? T.skHintIn : mode === 'count' ? T.skHintCount : T.skHintMinSet}</div>`;
+    if (mode === 'min') SK.groups.forEach(g => {
+      h += `<h2>${esc(g.title)}</h2><div class="card">` + g.items.map(x => {
+        const q = sk.inq[x.id] || {};
+        return `<div class="sk"><span class="nm">${esc(x.name)}<small>${T.skStock}: ${x.stock === null ? '—' : x.stock}</small></span><span style="display:flex;gap:6px;flex:none">` +
+          `<input type="number" inputmode="numeric" min="0" data-mn="${x.id}" placeholder="${T.skMin}" value="${q.min !== undefined ? q.min : (x.min !== null ? x.min : '')}">` +
+          `<input type="number" inputmode="numeric" min="0" data-kp="${x.id}" placeholder="${T.skKeep}" value="${q.keep !== undefined ? q.keep : (x.keep !== null ? x.keep : '')}"></span></div>`;
+      }).join('') + '</div>';
+    });
+    else SK.groups.forEach(g => {
+      h += `<h2>${esc(g.title)}</h2><div class="card">` + g.items.map(x => `<div class="sk ${x.low ? 'low' : ''}"><span class="nm">${esc(x.name)}<small>${T.skStock}: ${x.stock === null ? '—' : x.stock}</small></span><input type="number" inputmode="numeric" min="0" data-sk="${x.id}" placeholder="${mode === 'count' && x.stock !== null ? x.stock : '0'}" value="${sk.inq[x.id] !== undefined ? sk.inq[x.id] : ''}"></div>`).join('') + '</div>';
+    });
+    h += `<div class="osend"><button class="btn" id="skSave">${mode === 'in' ? T.skSaveIn : mode === 'count' ? T.skSaveCount : T.skSaveMin}</button></div>`;
+  }
+  const v = $('#view'); v.innerHTML = h;
+  wireStockSeg();
+  v.querySelectorAll('#skm button').forEach(b => b.onclick = () => { sk.view = b.dataset.m; sk.inq = {}; renderStock(); });
+  v.querySelectorAll('[data-sk]').forEach(i => i.oninput = () => { if (i.value === '') delete sk.inq[i.dataset.sk]; else sk.inq[i.dataset.sk] = i.value; });
+  v.querySelectorAll('[data-mn],[data-kp]').forEach(i => i.oninput = () => { const id = i.dataset.mn || i.dataset.kp; sk.inq[id] = sk.inq[id] || {}; sk.inq[id][i.dataset.mn ? 'min' : 'keep'] = i.value; });
+  v.querySelectorAll('[data-ost]').forEach(b => b.onclick = () => {
+    b.disabled = true;
+    call('orderStep', { id: b.dataset.oid, act: b.dataset.ost }).then(() => viewStock()).catch(e => { b.disabled = false; toast(errMsg(e), true); });
+  });
+  const al = $('#skAlert'); if (al) al.onclick = () => { al.disabled = true; call('stockAlert').then(() => toast(T.skSent)).catch(e => toast(errMsg(e), true)); };
+  const sv = $('#skSave'); if (sv) sv.onclick = () => {
+    const items = Object.keys(sk.inq).map(id => sk.view === 'min' ? Object.assign({ id: +id }, sk.inq[id]) : ({ id: +id, qty: +sk.inq[id] }));
+    if (!items.length) return;
+    sv.disabled = true; sv.innerHTML = '<span class="spin"></span>';
+    call('stockSet', { mode: sk.view, items: items }).then(() => { toast(T.skSaved); sk.inq = {}; sk.view = 'stock'; viewStock(); })
+      .catch(e => { toast(errMsg(e), true); renderStock(); });
+  };
+}
+
+// ═════ ⚠️ Вопрос «что-то не так» (клинерша) ═════
+const issForm = { topic: 'other', ctx: '', text: '', photo: null };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-iss]'); if (b) { e.preventDefault(); openIssue(b.dataset.iss, b.dataset.ctx || ''); } });
+function openIssue(topic, ctx) {
+  Object.assign(issForm, { topic: topic || 'other', ctx: ctx || '', text: '', photo: null });
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'issOv';
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  drawIssue();
+}
+function drawIssue() {
+  const ov = $('#issOv'); if (!ov) return;
+  const tops = ISS_TOPICS[T.err === 'Error' ? 'en' : 'ru'];
+  ov.innerHTML = `<div class="sheet"><h3>⚠️ ${T.issTitle}</h3>${issForm.ctx ? `<div class="meta">${esc(T.issFrom)}: ${esc(issForm.ctx)}</div>` : ''}
+    <label class="f">${T.issTopic}</label><div class="chips">${tops.map(([k, n]) => `<button class="chip ${k === issForm.topic ? 'on' : ''}" data-tp="${k}">${esc(n)}</button>`).join('')}</div>
+    <label class="f">${T.issText}</label><textarea id="issT" rows="3">${esc(issForm.text)}</textarea>
+    <div style="margin-top:10px">${issForm.photo ? `<img src="data:image/jpeg;base64,${issForm.photo.data}" style="max-width:120px;border-radius:10px"> <button class="del" id="issPx">✕</button>` : `<button class="btn small ghost" id="issP">${T.issPhoto}</button>`}<input type="file" id="issPf" accept="image/*" class="hidden"></div>
+    <div class="row2" style="margin-top:16px"><button class="btn ghost" id="issC" style="margin:0">${T.err === 'Error' ? 'Cancel' : 'Отмена'}</button><button class="btn" id="issGo" style="margin:0" ${issForm.text.trim() ? '' : 'disabled'}>${T.issSend}</button></div></div>`;
+  ov.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { issForm.topic = b.dataset.tp; drawIssue(); });
+  const ta = $('#issT'); ta.oninput = () => { issForm.text = ta.value; $('#issGo').disabled = !ta.value.trim(); };
+  const pb = $('#issP'); if (pb) pb.onclick = () => $('#issPf').click();
+  const px = $('#issPx'); if (px) px.onclick = () => { issForm.photo = null; drawIssue(); };
+  $('#issPf').onchange = e => { const f = e.target.files[0]; if (f) shrink(f).then(p => { issForm.photo = p; drawIssue(); }).catch(() => toast(T.photoBig, true)); };
+  $('#issC').onclick = () => ov.remove();
+  $('#issGo').onclick = () => {
+    const b = $('#issGo'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('issue', { topic: issForm.topic, ctx: issForm.ctx, text: issForm.text, photo: issForm.photo }).then(() => { ov.remove(); toast(T.issSent); loadMyIssues(); })
+      .catch(e => { toast(errMsg(e), true); b.disabled = false; b.textContent = T.issSend; });
+  };
+}
+function loadMyIssues() {
+  const box = $('#myIss'); if (!box) return;
+  call('myIssues').then(d => {
+    if (!d.items.length || !$('#myIss')) return;
+    $('#myIss').innerHTML = `<h2>${T.issMine}</h2>` + d.items.map(x => `<div class="card iss"><div class="top meta"><span>${esc(x.when)} · ${esc(x.topic)}</span><span class="pill ${x.stage === 'fixed' || x.stage === 'ok' ? 'ok' : 'wait'}">${esc(T.issSt[x.stage])}</span></div>` +
+      (x.ctx ? `<div class="meta">${esc(x.ctx)}</div>` : '') + `<div class="q">${esc(x.text)}</div>` + (x.answer ? `<div class="ans">💬 ${esc(x.answer)}${x.by ? ' — ' + esc(x.by) : ''}</div>` : '') + '</div>').join('');
+  }).catch(() => {});
+}
+
+// ═════ Админ: ⚠️ Вопросы ═════
+function viewIssues() {
+  loading();
+  call('issues').then(d => {
+    const card = (x, open) => `<div class="card iss"><div class="top"><b>${esc(x.who)}</b><span class="meta">${esc(x.when)}</span></div>
+      <div class="top meta" style="margin-top:2px"><span>${esc(x.topic)}${x.ctx ? ' · ' + esc(x.ctx) : ''}</span><span class="pill ${open ? 'wait' : 'ok'}">${esc(T.issSt[x.stage])}</span></div>
+      <div class="q">${esc(x.text)}</div>${x.photo ? `<a class="meta ph" href="${esc(x.photo)}" target="_blank">📷 фото</a>` : ''}
+      ${x.answer ? `<div class="ans">💬 ${esc(x.answer)}${x.by ? ' — ' + esc(x.by) : ''}</div>` : ''}
+      ${open ? `<div class="row2" style="margin-top:10px;grid-template-columns:1fr 1fr 1fr"><button class="btn small ghost" data-ia="reply" data-id="${esc(x.id)}">${T.issReply}</button><button class="btn small ok" data-ia="fixed" data-id="${esc(x.id)}">${T.issFixed}</button><button class="btn small bad" data-ia="ok" data-id="${esc(x.id)}">${T.issOk}</button></div>
+      <div class="hidden ibox" style="margin-top:10px"><textarea rows="2"></textarea><button class="btn small" style="margin-top:8px;width:100%">${T.issSendAns}</button></div>` : ''}</div>`;
+    let h = d.open.length ? d.open.map(x => card(x, true)).join('') : `<div class="card empty">${T.issNone}</div>`;
+    if (d.done.length) h += `<h2>${T.issDone}</h2>` + d.done.map(x => card(x, false)).join('');
+    const v = $('#view'); v.innerHTML = h;
+    v.querySelectorAll('a.ph').forEach(a => { if (TG && TG.openLink) a.onclick = e => { e.preventDefault(); TG.openLink(a.href); }; });
+    const act = (id, kind, text, btn) => {
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+      call('issueAct', { id: id, act: kind, text: text || '' }).then(() => { toast('✅'); viewIssues(); }).catch(e => { toast(errMsg(e), true); btn.disabled = false; });
+    };
+    v.querySelectorAll('[data-ia]').forEach(b => b.onclick = () => {
+      const kind = b.dataset.ia, box = b.closest('.card').querySelector('.ibox');
+      if (kind === 'fixed') return act(b.dataset.id, 'fixed', '', b);
+      box.classList.remove('hidden');
+      const ta = box.querySelector('textarea'); ta.placeholder = kind === 'ok' ? T.issOkPh : T.issAnswerPh; ta.focus();
+      box.querySelector('button').onclick = e => { if (!ta.value.trim()) return ta.focus(); act(b.dataset.id, kind, ta.value, e.target); };
+    });
+  }).catch(e => failed(e, viewIssues));
+}
+
+// ═════ Админ: 📄 Расчётки ═════
+function viewStatements() {
+  if (PA) return renderStatements();
+  loading();
+  call('payAll').then(d => { PA = d.people; renderStatements(); }).catch(e => failed(e, viewStatements));
+}
+function renderStatements() {
+  const yms = [];
+  PA.forEach(p => p.cols.forEach(c => { if (c.ym && yms.indexOf(c.ym) < 0) yms.push(c.ym); }));
+  yms.sort();
+  if (!yms.length) { $('#view').innerHTML = `<div class="card empty">${T.noPay}</div>`; return; }
+  if (!pa.ym || yms.indexOf(pa.ym) < 0) { const cur = S.today.slice(0, 7); pa.ym = yms.indexOf(cur) >= 0 ? cur : yms[yms.length - 1]; pa.half = Number(S.today.slice(8)) <= 15 ? 1 : 2; }
+  const mName = ym => T.monthsRu[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4);
+  let label2 = '';
+  const rows = PA.map(p => {
+    const cs = p.cols.filter(c => c.ym === pa.ym && (!pa.half || c.half === pa.half));
+    if (pa.half && cs[0]) label2 = cs[0].label;
+    return { name: p.name, p: cs.reduce((s, c) => s + c.pay, 0) };
+  });
+  let h = `<div class="chips scroll" id="pam">` + yms.map(y => `<button class="chip ${y === pa.ym ? 'on' : ''}" data-v="${y}">${mName(y)}</button>`).join('') + '</div>';
+  h += `<div class="seg" id="pah"><button class="${pa.half === 1 ? 'on' : ''}" data-h="1">1–15</button><button class="${pa.half === 2 ? 'on' : ''}" data-h="2">16–${label2 && pa.half === 2 ? label2.split('–')[1] : '…'}</button><button class="${!pa.half ? 'on' : ''}" data-h="0">${T.month}</button></div>`;
+  h += `<div class="card">` + rows.map(r => `<div class="sk"><span class="nm"><b>${esc(r.name)}</b><small>${T.toPay}: ${usd(r.p)}</small></span><button class="btn small ghost" data-pdf="${esc(r.name)}" style="flex:none">${T.stmDl}</button></div>`).join('') + '</div>';
+  h += `<button class="btn" id="pdfAll">${T.stmDlAll(rows.length)}</button><div class="hint" style="text-align:center">${T.stmHint}</div>`;
+  const v = $('#view'); v.innerHTML = h;
+  v.querySelectorAll('#pam .chip').forEach(b => b.onclick = () => { pa.ym = b.dataset.v; renderStatements(); });
+  v.querySelectorAll('#pah button').forEach(b => b.onclick = () => { pa.half = +b.dataset.h; renderStatements(); });
+  v.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => {
+    b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('statementPdf', { name: b.dataset.pdf, ym: pa.ym, half: pa.half }).then(() => { b.textContent = '✅'; toast(T.pdfSent); })
+      .catch(e => { b.disabled = false; b.textContent = T.stmDl; toast(errMsg(e), true); });
+  });
+  $('#pdfAll').onclick = () => {
+    const b = $('#pdfAll'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('statementPdfAll', { ym: pa.ym, half: pa.half }).then(r => { b.textContent = '✅ ' + T.stmSentAll(r.sent.length); toast(T.pdfSent); })
+      .catch(e => { b.disabled = false; b.textContent = T.stmDlAll(rows.length); toast(errMsg(e), true); });
+  };
+  const on = $('#pam .chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+// ═════ Админ: 💸 Деньги (подтвердить + у кого на руках) ═════
+function viewMoney() {
+  loading();
+  call('ownerHand').then(d => {
+    S.pending = d.pending; renderNav();
+    let h = `<h2>📥 ${T.tabTransfers}</h2>` + (d.pending.length ? incomingHtml(d.pending) : `<div class="card empty">${T.nothingPending}</div>`);
+    h += `<h2>👛 ${T.tabHand}</h2>`;
+    let any = '';
+    d.people.forEach(p => {
+      if (!(p.onHand || []).length && !(p.pending || []).length && !p.error) return;
+      any += `<div class="card"><div class="top"><b>${esc(p.name)}</b><b>${p.error ? '⚠️' : esc(sumLine(p.onHand || [])) || '—'}</b></div>`;
+      (p.onHand || []).forEach(it => { any += `<div class="meta">${esc(itemLine(it))}</div>`; });
+      (p.pending || []).forEach(it => { any += `<div class="meta">⏳ ${esc(itemLine(it))} → ${esc(it.handed)}</div>`; });
+      any += '</div>';
+    });
+    h += any || `<div class="card empty">${T.handNobody}</div>`;
+    $('#view').innerHTML = h;
+    wireIncoming(viewMoney);
+  }).catch(e => failed(e, viewMoney));
+}
+
+function wireStockSeg() { document.querySelectorAll('#skv button').forEach(b => b.onclick = () => { sk.view = b.dataset.v; sk.inq = {}; renderStock(); }); }
+
+// ═════ 🛍 Закупка для склада ═════
+const rsSteps = () => [['new', T.rsSt.new], ['accepted', T.rsSt.accepted], ['bought', T.rsSt.bought], ['got', T.rsSt.got]];
+function rsCard(o, btns) {
+  const st = rsSteps(), idx = st.findIndex(s => s[0] === o.st);
+  return `<div class="card ord"><div class="top"><b>🛍 ${esc(o.who)}</b><span class="meta">${esc(o.when)}</span></div>` +
+    (o.st === 'cancel' ? `<div class="meta" style="margin:8px 0">✖️ ${T.rsSt.cancel}</div>` : `<div class="trk">${st.map((s, i) => `<div class="${i <= idx ? 'on' : ''}"><i></i>${s[1]}</div>`).join('')}</div>`) +
+    `<div class="its">${o.items.map(i => `${esc(i.name)}${i.qty ? ` — <b>${i.qty}</b>` : ''}`).join('<br>')}</div>` +
+    (o.note ? `<div class="meta" style="margin-top:4px">💬 ${esc(o.note)}</div>` : '') + (btns || '') + '</div>';
+}
+function wireRs(after) {
+  document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => {
+    b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    call('restockStep', { id: b.dataset.rid, act: b.dataset.rs }).then(() => { toast('✅'); SK = null; after(); }).catch(e => { toast(errMsg(e), true); b.disabled = false; });
+  });
+  document.querySelectorAll('[data-ost]').forEach(b => b.onclick = () => {
+    b.disabled = true;
+    call('orderStep', { id: b.dataset.oid, act: b.dataset.ost }).then(() => { toast('✅'); after(); }).catch(e => { b.disabled = false; toast(errMsg(e), true); });
+  });
+}
+// Диана: новая закупка + мои закупки
+const rsq = {};
+function renderRestockKeeper() {
+  Promise.all([SK ? Promise.resolve(SK) : call('stock'), call('restock')]).then(([stk, d]) => {
+    SK = stk;
+    const box = $('#rsBox'); if (!box) return;
+    let h = '';
+    if (d.active.length) h += `<h2>${T.rsMine}</h2>` + d.active.map(o => rsCard(o,
+      `<div class="row2" style="margin-top:10px">${o.st === 'new' ? `<button class="btn small ghost" data-rid="${esc(o.id)}" data-rs="c">${T.rsCancel}</button>` : '<span></span>'}<button class="btn small ${o.st === 'bought' ? 'ok' : 'ghost'}" data-rid="${esc(o.id)}" data-rs="r">${T.rsGot}</button></div>` +
+      (o.st === 'bought' ? `<div class="hint">${T.rsGotHint}</div>` : ''))).join('');
+    const ordered = {}; d.active.forEach(o => o.items.forEach(i => { ordered[i.name] = (ordered[i.name] || 0) + i.qty; }));
+    const pre = x => x.low && !ordered[x.name] ? x.buy : '';
+    h += `<h2>${T.rsNew}</h2><div class="hint" style="margin:0 2px 8px">${T.rsHint} ${esc(T.rsBuyer(d.buyer))}</div>`;
+    SK.groups.forEach(g => {
+      h += `<h2>${esc(g.title)}</h2><div class="card">` + g.items.map(x => {
+        const q = rsq[x.id] !== undefined ? rsq[x.id] : pre(x);
+        return `<div class="sk ${x.low && !ordered[x.name] ? 'low' : ''}"><span class="nm">${esc(x.name)}<small>${T.skStock}: ${x.stock === null ? '—' : x.stock}${ordered[x.name] ? ' · ' + T.rsAlready(ordered[x.name]) : x.low ? ' · ' + T.skBuy + ' ' + x.buy : ''}</small></span><input type="number" inputmode="numeric" min="0" data-rq="${x.id}" placeholder="0" value="${q}"></div>`;
+      }).join('') + '</div>';
+    });
+    h += `<div class="card"><label class="f" style="margin-top:0">${T.rsNote}</label><textarea id="rsNote" rows="2"></textarea></div>`;
+    h += `<div class="osend"><button class="btn" id="rsSend"></button></div>`;
+    if (d.done.length) h += `<h2>${T.rsDone}</h2>` + d.done.map(o => rsCard(o, '')).join('');
+    box.innerHTML = h;
+    const picked = () => {
+      const out = [];
+      SK.groups.forEach(g => g.items.forEach(x => { const v = rsq[x.id] !== undefined ? rsq[x.id] : pre(x); if (+v > 0) out.push({ id: x.id, qty: +v }); }));
+      return out;
+    };
+    const upd = () => { const n = picked().length, b = $('#rsSend'); b.textContent = T.rsSend(n); b.disabled = !n; };
+    box.querySelectorAll('[data-rq]').forEach(i => i.oninput = () => { rsq[i.dataset.rq] = i.value; upd(); });
+    upd();
+    $('#rsSend').onclick = () => {
+      const b = $('#rsSend'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+      call('restockCreate', { items: picked(), note: $('#rsNote').value }).then(r => { toast(T.rsSent(r.to)); Object.keys(rsq).forEach(k => delete rsq[k]); renderRestockKeeper(); })
+        .catch(e => { toast(errMsg(e), true); upd(); });
+    };
+    wireRs(renderRestockKeeper);
+  }).catch(e => { const box = $('#rsBox'); if (box) box.innerHTML = `<div class="card empty">${esc(errMsg(e))}</div>`; });
+}
+// Женя: вкладка «Закупка»
+function viewRestock() {
+  loading();
+  call('restock').then(d => {
+    let h = '';
+    h += d.active.length ? d.active.map(o => rsCard(o, o.st === 'new' || o.st === 'accepted'
+      ? `<div class="row2" style="margin-top:10px">${o.st === 'new' ? `<button class="btn small ghost" data-rid="${esc(o.id)}" data-rs="a">${T.rsAccept}</button>` : '<span></span>'}<button class="btn small ok" data-rid="${esc(o.id)}" data-rs="b">${T.rsBought}</button></div>` : '')).join('')
+      : `<div class="card empty">${T.rsNone}</div>`;
+    if (d.personal.length) {
+      const steps = [['new', T.stNew], ['accepted', T.stAcc], ['packed', T.stPack], ['got', T.stGot]];
+      h += `<h2>${T.rsPersonal}</h2>` + d.personal.map(o => {
+        const idx = steps.findIndex(s => s[0] === o.st);
+        return `<div class="card ord"><div class="top"><b>🛒 ${esc(o.who)}</b><span class="meta">${esc(o.when)}</span></div><div class="trk">${steps.map((s, i) => `<div class="${i <= idx ? 'on' : ''}"><i></i>${s[1]}</div>`).join('')}</div>` +
+          `<div class="its">${o.items.map(i => `${esc(i.name)}${i.qty ? ` — <b>${i.qty}</b>` : ''}`).join('<br>')}</div>` + (o.note ? `<div class="meta">💬 ${esc(o.note)}</div>` : '') +
+          (o.st === 'new' || o.st === 'accepted' ? `<div class="row2" style="margin-top:10px">${o.st === 'new' ? `<button class="btn small ghost" data-oid="${esc(o.id)}" data-ost="a">${T.skAccept}</button>` : '<span></span>'}<button class="btn small ok" data-oid="${esc(o.id)}" data-ost="p">${T.skPacked}</button></div>` : '') + '</div>';
+      }).join('');
+    }
+    if (d.done.length) h += `<h2>${T.rsDone}</h2>` + d.done.map(o => rsCard(o, '')).join('');
+    $('#view').innerHTML = h;
+    wireRs(viewRestock);
+  }).catch(e => failed(e, viewRestock));
+}
+
 // ═════ Админ: 💵 Выплаты всем ═════
 let PA = null; const pa = { ym: null, half: null };
 function viewPayAll() {
@@ -992,10 +1313,13 @@ function start(tabAfter) {
     $('#hello').textContent = d.name;
     if (d.admin) {
       const bar = $('#asbar'); bar.classList.remove('hidden');
-      bar.innerHTML = `<select id="asSel"><option value="">👤 ${esc(d.admin.me || d.name)} — админ</option>` +
-        d.admin.names.map(n => `<option value="${esc(n)}" ${n === d.admin.as ? 'selected' : ''}>👁 Экран: ${esc(n)}</option>`).join('') + '</select>' +
-        (d.admin.as ? `<div class="asnote">Всё, что внесёшь или передашь, запишется в таблицу ${esc(d.admin.as)}. Тестовые записи потом удали.</div>` : '');
-      $('#asSel').onchange = e => { AS = e.target.value; PAY = null; PA = null; SUP = null; resetForm(); added.length = 0; listOffset = 0; give.sel = []; start(); };
+      const pickAs = n => { AS = n; PAY = null; PA = null; SUP = null; SK = null; resetForm(); added.length = 0; listOffset = 0; give.sel = []; start(); };
+      bar.innerHTML = d.admin.as
+        ? `<div class="asrow"><b>${esc(T.asOn(d.admin.as))}</b><button class="asbtn" id="asX">${T.asExit}</button></div><div class="asnote">Всё, что внесёшь или передашь, запишется в таблицу ${esc(d.admin.as)}. Тестовые записи потом удали.</div>`
+        : `<div class="asrow"><span></span><button class="asbtn" id="asOpen">${T.asBtn}</button></div><div class="chips hidden" id="asList" style="margin-top:8px">${d.admin.names.map(n => `<button class="chip" data-as="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+      const ax = $('#asX'); if (ax) ax.onclick = () => pickAs('');
+      const ao = $('#asOpen'); if (ao) ao.onclick = () => $('#asList').classList.toggle('hidden');
+      bar.querySelectorAll('[data-as]').forEach(b => b.onclick = () => pickAs(b.dataset.as));
     }
     $('#hdrSub').textContent = short(d.today);
     go(tabAfter || (d.owner ? (d.isAdmin ? 'review' : 'confirm') : (d.pending && d.pending.length ? 'give' : 'list')));
