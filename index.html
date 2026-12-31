@@ -170,6 +170,7 @@
   table.t th { color: var(--muted); font-weight: 600; background: var(--bg); position: sticky; top: 0; }
   table.t td.n { text-align: right; font-variant-numeric: tabular-nums; }
   table.t tr:last-child td { border-bottom: 0; }
+  input.dpick.on { border-color: var(--accent); background: var(--soft); font-weight: 600; }
   .linkbtn { display: block; text-align: center; margin: 12px 0 4px; color: var(--accent); text-decoration: none; font-weight: 600; }
 </style>
 </head>
@@ -231,7 +232,7 @@ const TT = {
     savedKept: 'Записано ✅', viewCards: 'Карточки', viewTable: 'Таблица', mySheet: '📄 Моя Google-таблица',
     thDate: 'Дата', thWhat: 'Что', thWho: 'Клиент', thSum: 'Сумма', thSt: 'Статус',
     tabReview: 'Траты', tabIssues: 'Вопросы', tabStatements: 'Расчётки', tabMoney: 'Деньги', wrong: 'Что-то не так', wrongPay: '⚠️ Что-то не так с выплатой', issTitle: 'Что не так?', issTopic: 'О чём', issText: 'Опиши, что не так и как должно быть', issPhoto: '📷 Добавить фото/скриншот', issSend: 'Отправить в офис', issSent: 'Отправлено в офис — ответ придёт в Telegram ✅', issMine: 'Мои вопросы', issNone: 'Открытых вопросов нет 👌', issDone: 'Решённые', issReply: '💬 Ответить', issFixed: '✅ Исправлено', issOk: '❌ Всё верно', issAnswerPh: 'Ответ клинерше', issOkPh: 'Почему всё верно — объяснение для клинерши', issSendAns: 'Отправить', issSt: { open: 'Новый', work: 'В работе', fixed: 'Исправлено', ok: 'Всё верно' }, issFrom: 'О чём', stmHint: 'PDF придёт в чат с ботом — его можно переслать клинерше', stmDl: '📄 Скачать', stmDlAll: n => `📄 Скачать все (${n})`, stmSentAll: n => `Отправлено PDF: ${n}`, asBtn: '👁 Посмотреть как клинер', asOn: n => `👁 Экран: ${n}`, asExit: '✖ Выйти', toPay: 'К выплате', reviewEmpty: 'Все траты проверены 👌', approveWho: (n, k) => `✅ Одобрить все у ${n} (${k})`, waitN: n => `Ждут проверки: ${n}`,
-    tabFeed: 'Лента', tabPayAll: 'Выплаты', tabTransfers: 'Передачи',
+    tabFeed: 'Лента', tabPayAll: 'Выплаты', tabTransfers: 'Передачи', refresh: '🔄 Обновить', liveNote: 'Последние 3 периода считаются прямо сейчас из «Клинеры v.2» — как в PDF.',
     all: 'Все', approve: '✅ Проверено', reject: '❌ Отклонить', rejectDo: 'Отклонить', reason: 'Причина (необязательно, увидит клинерша)',
     approveAll: n => `✅ Подтвердить все показанные (${n})`, approveAllQ: n => `Отметить «Проверено» ${n} записей?`, allReviewed: 'Всё проверено 👌',
     unsynced: 'Ещё не в офисной таблице — придут утром после переноса:', koala: 'Уборки в этот день', found: 'уборка найдена',
@@ -270,7 +271,7 @@ const TT = {
     savedKept: 'Saved ✅', viewCards: 'Cards', viewTable: 'Table', mySheet: '📄 My Google sheet',
     thDate: 'Date', thWhat: 'What', thWho: 'Client', thSum: 'Amount', thSt: 'Status',
     tabReview: 'Expenses', tabIssues: 'Questions', tabStatements: 'Statements', tabMoney: 'Money', wrong: 'Something is wrong', wrongPay: '⚠️ Something is wrong with pay', issTitle: 'What is wrong?', issTopic: 'Topic', issText: 'Describe what is wrong and what it should be', issPhoto: '📷 Add photo/screenshot', issSend: 'Send to the office', issSent: 'Sent to the office — the reply will come in Telegram ✅', issMine: 'My questions', issNone: 'No open questions 👌', issDone: 'Resolved', issReply: '💬 Reply', issFixed: '✅ Fixed', issOk: '❌ It is correct', issAnswerPh: 'Reply to the cleaner', issOkPh: 'Why it is correct — explanation', issSendAns: 'Send', issSt: { open: 'Sent', work: 'In progress', fixed: 'Fixed', ok: 'Correct' }, issFrom: 'About', stmHint: 'The PDF will arrive in the bot chat — you can forward it', stmDl: '📄 Download', stmDlAll: n => `📄 Download all (${n})`, stmSentAll: n => `PDFs sent: ${n}`, asBtn: '👁 View as cleaner', asOn: n => `👁 Viewing: ${n}`, asExit: '✖ Exit', toPay: 'To pay', reviewEmpty: 'All expenses reviewed 👌', approveWho: (n, k) => `✅ Approve all for ${n} (${k})`, waitN: n => `Waiting for review: ${n}`,
-    tabFeed: 'Feed', tabPayAll: 'Payroll', tabTransfers: 'Handovers',
+    tabFeed: 'Feed', tabPayAll: 'Payroll', tabTransfers: 'Handovers', refresh: '🔄 Refresh', liveNote: 'The last 3 periods are calculated live from «Клинеры v.2» — same as the PDF.',
     all: 'All', approve: '✅ Approve', reject: '❌ Reject', rejectDo: 'Reject', reason: 'Reason (optional, the cleaner will see it)',
     approveAll: n => `✅ Approve all shown (${n})`, approveAllQ: n => `Approve ${n} entries?`, allReviewed: 'All reviewed 👌',
     unsynced: 'Not in the office sheet yet — arrive in the morning:', koala: 'Cleanings that day', found: 'cleaning found',
@@ -334,7 +335,13 @@ function dateChips(days, cur, id) {
   const lbl = (iso, i) => i === 0 ? T.today : i === 1 ? T.yesterday : T.wd[wday(iso)];
   return `<div class="chips" id="${id}">` + days.map((iso, i) =>
     `<button class="chip ${iso === cur ? 'on' : ''}" data-d="${iso}">${lbl(iso, i)} <small>${short(iso)}</small></button>`).join('') +
-    `</div><input type="date" id="${id}Pick" max="${days[0]}" value="${cur}" style="margin-top:8px">`;
+    `</div><input type="date" class="dpick ${days.indexOf(cur) < 0 ? 'on' : ''}" id="${id}Pick" max="${days[0]}" value="${cur}" style="margin-top:8px">`;
+}
+// выбранная дата: подсвечиваем её кнопку, а если её нет среди кнопок — само поле календаря
+function markPick(id, iso) {
+  let hit = false;
+  document.querySelectorAll('#' + id + ' .chip').forEach(x => { const on = x.dataset.d === iso; x.classList.toggle('on', on); hit = hit || on; });
+  const p = $('#' + id + 'Pick'); if (p) { p.value = iso; p.classList.toggle('on', !hit); }
 }
 function sumLine(items) {
   const c = items.filter(i => i.type === 'cash').reduce((s, i) => s + i.amount, 0);
@@ -560,8 +567,8 @@ function viewGive() {
       const b = $('#go'); b.disabled = !give.sel.length; b.textContent = T.give(sumLine(d.onHand.filter(i => give.sel.indexOf(i.row) >= 0)));
     });
     v.querySelectorAll('#to .chip').forEach(b => b.onclick = () => { give.to = b.dataset.v; v.querySelectorAll('#to .chip').forEach(x => x.classList.toggle('on', x === b)); });
-    v.querySelectorAll('#gd .chip').forEach(b => b.onclick = () => { give.date = b.dataset.d; v.querySelectorAll('#gd .chip').forEach(x => x.classList.toggle('on', x === b)); $('#gdPick').value = give.date; });
-    const pk = $('#gdPick'); if (pk) pk.onchange = e => { if (e.target.value && e.target.value <= S.today) give.date = e.target.value; };
+    v.querySelectorAll('#gd .chip').forEach(b => b.onclick = () => { give.date = b.dataset.d; markPick('gd', give.date); });
+    const pk = $('#gdPick'); if (pk) pk.onchange = e => { if (e.target.value && e.target.value <= S.today) { give.date = e.target.value; markPick('gd', give.date); } };
     const go_ = $('#go'); if (go_) go_.onclick = () => {
       go_.disabled = true; go_.innerHTML = '<span class="spin"></span>';
       call('give', { rows: give.sel, to: give.to, date: give.date }).then(r => {
@@ -612,7 +619,7 @@ function wireExtra(d) {
   c.querySelectorAll('#exct .chip').forEach(b => b.onclick = () => { ex.cashType = b.dataset.v; re(); });
   c.querySelectorAll('#exto .chip').forEach(b => b.onclick = () => { ex.to = b.dataset.v; re(); });
   c.querySelectorAll('#exh .chip').forEach(b => b.onclick = () => { ex.handDate = b.dataset.d; re(); });
-  const hp = $('#exhPick'); if (hp) hp.onchange = e => { if (e.target.value && e.target.value <= S.today) ex.handDate = e.target.value; };
+  const hp = $('#exhPick'); if (hp) hp.onchange = e => { if (e.target.value && e.target.value <= S.today) { ex.handDate = e.target.value; markPick('exh', ex.handDate); } };
   $('#exCancel').onclick = () => { Object.assign(ex, { open: false, date: null, recv: '', client: '', amount: '', cashType: '', to: '', handDate: null }); viewGive(); };
   $('#exSave').onclick = () => {
     const miss = [];
@@ -1149,10 +1156,10 @@ function viewIssues() {
 }
 
 // ═════ Админ: 📄 Расчётки ═════
-function viewStatements() {
-  if (PA) return renderStatements();
+function viewStatements(fresh) {
+  if (PA && !fresh) return renderStatements();
   loading();
-  call('payAll').then(d => { PA = d.people; renderStatements(); }).catch(e => failed(e, viewStatements));
+  call('payAll', fresh ? { fresh: 1 } : {}).then(d => { PA = d.people; renderStatements(); }).catch(e => failed(e, viewStatements));
 }
 function renderStatements() {
   const yms = [];
@@ -1171,7 +1178,9 @@ function renderStatements() {
   h += `<div class="seg" id="pah"><button class="${pa.half === 1 ? 'on' : ''}" data-h="1">1–15</button><button class="${pa.half === 2 ? 'on' : ''}" data-h="2">16–${label2 && pa.half === 2 ? label2.split('–')[1] : '…'}</button><button class="${!pa.half ? 'on' : ''}" data-h="0">${T.month}</button></div>`;
   h += `<div class="card">` + rows.map(r => `<div class="sk"><span class="nm"><b>${esc(r.name)}</b><small>${T.toPay}: ${usd(r.p)}</small></span><button class="btn small ghost" data-pdf="${esc(r.name)}" style="flex:none">${T.stmDl}</button></div>`).join('') + '</div>';
   h += `<button class="btn" id="pdfAll">${T.stmDlAll(rows.length)}</button><div class="hint" style="text-align:center">${T.stmHint}</div>`;
+  h += `<button class="btn ghost" id="paRef">${T.refresh}</button><div class="hint" style="text-align:center">${T.liveNote}</div>`;
   const v = $('#view'); v.innerHTML = h;
+  $('#paRef').onclick = () => viewStatements(true);
   v.querySelectorAll('#pam .chip').forEach(b => b.onclick = () => { pa.ym = b.dataset.v; renderStatements(); });
   v.querySelectorAll('#pah button').forEach(b => b.onclick = () => { pa.half = +b.dataset.h; renderStatements(); });
   v.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => {
@@ -1290,10 +1299,10 @@ function viewRestock() {
 
 // ═════ Админ: 💵 Выплаты всем ═════
 let PA = null; const pa = { ym: null, half: null };
-function viewPayAll() {
-  if (PA) return renderPayAll();
+function viewPayAll(fresh) {
+  if (PA && !fresh) return renderPayAll();
   loading();
-  call('payAll').then(d => { PA = d.people; renderPayAll(); }).catch(e => failed(e, viewPayAll));
+  call('payAll', fresh ? { fresh: 1 } : {}).then(d => { PA = d.people; renderPayAll(); }).catch(e => failed(e, viewPayAll));
 }
 function renderPayAll() {
   const yms = [];
@@ -1319,8 +1328,9 @@ function renderPayAll() {
   h += `<div class="tblwrap"><table class="t"><tr><th>${T.cleaner}</th><th class="n">${T.earned}</th><th class="n">${T.ded}</th><th class="n">${T.pay}</th></tr>` +
     rows.map(r => `<tr><td><a href="#" data-p="${esc(r.name)}" style="color:var(--accent);text-decoration:none;font-weight:600">${esc(r.name)}</a><button class="pdfb" data-pdf="${esc(r.name)}">📄</button></td><td class="n">${usd(r.e)}</td><td class="n" style="color:${r.d ? 'var(--bad)' : 'inherit'}">${r.d ? usd(r.d) : '—'}</td><td class="n"><b>${usd(r.p)}</b></td></tr>`).join('') +
     `<tr><td><b>${T.total}</b></td><td class="n"><b>${usd(tot.e)}</b></td><td class="n"><b>${tot.d ? usd(tot.d) : '—'}</b></td><td class="n"><b>${usd(tot.p)}</b></td></tr></table></div>`;
-  h += `<div class="hint" style="text-align:center">${T.openPay}. ${T.payNote}</div>`;
+  h += `<button class="btn ghost" id="paRef">${T.refresh}</button><div class="hint" style="text-align:center">${T.openPay}. ${T.liveNote}</div>`;
   const v = $('#view'); v.innerHTML = h;
+  $('#paRef').onclick = () => viewPayAll(true);
   v.querySelectorAll('#pam .chip').forEach(b => b.onclick = () => { pa.ym = b.dataset.v; renderPayAll(); });
   v.querySelectorAll('#pah button').forEach(b => b.onclick = () => { pa.half = +b.dataset.h; renderPayAll(); });
   v.querySelectorAll('[data-p]').forEach(a => a.onclick = e => { e.preventDefault(); AS = a.dataset.p; PAY = null; tab = 'pay'; startAs('pay'); });
